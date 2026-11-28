@@ -2285,13 +2285,16 @@ async function cambiarNegocioInventario() {
 
 /** Suma a la hoja. Si el producto ya estaba (está en dos lados de la tienda), suma la cantidad. */
 function agregarAlInventario(datosLinea, cantidad) {
-  let i = datosLinea.productoId ? inventario.lineas.findIndex((l) => l.productoId === datosLinea.productoId) : -1;
+  // Misma línea = mismo producto contado de la misma forma (por cajas, o por unidades)
+  const mismaForma = (l) => (l.medida ? l.medida.uno : '') === (datosLinea.medida ? datosLinea.medida.uno : '');
+  let i = datosLinea.productoId ? inventario.lineas.findIndex((l) => l.productoId === datosLinea.productoId && mismaForma(l)) : -1;
   if (i >= 0) {
     const l = inventario.lineas[i];
     l.cantidad = Math.round((l.cantidad + cantidad) * 1000) / 1000;
     l.costo = datosLinea.costo; // por si se actualizó el precio del producto
     l.medida = datosLinea.medida || null;
-    aviso(`Ya estaba: ahora son ${textoCantidad(l.cantidad)}`);
+    if (datosLinea.unidadesCaja) l.unidadesCaja = datosLinea.unidadesCaja;
+    aviso(`Ya estaba: ahora son ${textoCantidad(l.cantidad)}${textoMedida(l)}`);
   } else {
     inventario.lineas.push({ ...datosLinea, cantidad });
     i = inventario.lineas.length - 1;
@@ -2320,16 +2323,32 @@ function costoParaInventario(p) {
   if (unitario !== null) return { costo: unitario, medida: null };
   return { costo: p.precioCosto, medida: { uno: nombrePresentacion(p, 1), varios: nombrePresentacion(p, 2) } };
 }
-const textoMedida = (l) => (l.medida ? ` ${l.cantidad === 1 ? l.medida.uno : l.medida.varios}` : '');
+const textoMedida = (l) => {
+  if (l.medida) return ` ${l.cantidad === 1 ? l.medida.uno : l.medida.varios}`;
+  if (l.unidadesCaja) return l.cantidad === 1 ? ' unidad' : ' unidades'; // unidades sueltas de una caja
+  return '';
+};
 
 async function contarProducto(p) {
-  const yaContado = inventario.lineas.find((l) => l.productoId === p.id);
-  const sinCosto = typeof p.precioCosto !== 'number' && !yaContado;
-  const enInventario = yaContado ? { costo: yaContado.costo, medida: yaContado.medida || null } : costoParaInventario(p);
-  const medida = enInventario.medida;
-  const nota = medida
-    ? `precio de costo por ${esc(medida.uno)}`
-    : (!sinCosto && presentacionDe(p) !== 'unidad' ? `costo por unidad (${esc(textoCosto(p, { corto: true }))})` : 'precio de costo');
+  const lineas = inventario.lineas.filter((l) => l.productoId === p.id);
+  const sinCosto = typeof p.precioCosto !== 'number' && !lineas.length;
+  // Producto registrado por caja, paquete, bolsa…: se puede contar por cajas o por unidades sueltas
+  const esPaquete = !sinCosto && typeof p.precioCosto === 'number' && presentacionDe(p) !== 'unidad';
+  const uno = nombrePresentacion(p, 1);
+  const varios = nombrePresentacion(p, 2);
+  const unidadesConocidas = esPaquete ? unidadesDe(p) : null;
+  const lineaUnidades = lineas.find((l) => !l.medida);
+  const lineaPaquetes = lineas.find((l) => l.medida);
+  let modo = 'unidad';
+  if (esPaquete) {
+    modo = unidadesConocidas ? 'unidad' : 'paquete';
+    if (lineas.length === 1) modo = lineas[0].medida ? 'paquete' : 'unidad'; // seguir como ya se contó
+  }
+  // Cuántas trae: lo del producto, o lo que se usó antes en esta hoja
+  const traeInicial = unidadesConocidas || (lineaUnidades && lineaUnidades.unidadesCaja) || '';
+  const costoBase = esPaquete ? p.precioCosto : (lineas[0] ? lineas[0].costo : (costoUnitario(p) ?? p.precioCosto));
+  const yaContadoTexto = lineas.map((l) => `${textoCantidad(l.cantidad)}${textoMedida(l) || (esPaquete ? (l.cantidad === 1 ? ' unidad' : ' unidades') : '')}`).join(' y ');
+
   const r = await modal({
     titulo: p.nombre,
     html: `
@@ -2338,10 +2357,22 @@ async function contarProducto(p) {
         <label class="etiqueta" for="inv-costo">Precio de costo</label>
         <div class="input-moneda"><span>Q</span><input id="inv-costo" class="input" type="text" inputmode="decimal" placeholder="0.00"></div>
         ${esAdmin() ? '<label class="fila-check inv-check"><input type="checkbox" id="inv-guardar-costo" checked><span>Guardar este costo en el producto</span></label>' : ''}`
-      : `<div class="inv-costo-grande">${q(enInventario.costo)}</div>
-         <p class="texto-suave centrado">${nota}</p>`}
-      ${yaContado ? `<p class="inv-ya-contado">Ya contó <strong>${textoCantidad(yaContado.cantidad)}${esc(textoMedida(yaContado))}</strong>. Lo que escriba se sumará.</p>` : ''}
-      <label class="etiqueta" for="inv-cantidad">${medida ? `Cantidad de ${esc(medida.varios)}` : '¿Cuántos hay?'}</label>
+      : `<div class="inv-costo-grande">${q(costoBase)}</div>
+         <p class="texto-suave centrado">${esPaquete ? `precio de costo por ${esc(uno)}` : (presentacionDe(p) !== 'unidad' ? `costo por unidad (${esc(textoCosto(p, { corto: true }))})` : 'precio de costo')}</p>`}
+      ${esPaquete ? `
+        <p class="etiqueta">Contar por</p>
+        <div class="selector-busqueda inv-modo">
+          <button type="button" class="selector-opcion" data-modo="paquete">${esc(varios[0].toUpperCase() + varios.slice(1))}</button>
+          <button type="button" class="selector-opcion" data-modo="unidad">Unidades sueltas</button>
+        </div>
+        <div id="inv-por-unidad" class="oculto">
+          <label class="etiqueta" for="inv-trae">¿Cuántas trae ${esc(/a$/.test(uno) ? 'la' : 'el')} ${esc(uno)}?</label>
+          <input id="inv-trae" class="input" type="text" inputmode="numeric" placeholder="Ej. 48" autocomplete="off" value="${esc(String(traeInicial))}">
+          <p id="inv-unitario" class="inv-unitario"></p>
+          ${esAdmin() && !unidadesConocidas ? `<label class="fila-check inv-check"><input type="checkbox" id="inv-guardar-trae"><span>Guardar en el producto cuántas trae</span></label>` : ''}
+        </div>` : ''}
+      ${lineas.length ? `<p class="inv-ya-contado">Ya contó <strong>${esc(yaContadoTexto)}</strong>. Lo que escriba se sumará.</p>` : ''}
+      <label class="etiqueta" for="inv-cantidad" id="inv-cantidad-etiqueta">¿Cuántos hay?</label>
       <input id="inv-cantidad" class="input input-cantidad" type="text" inputmode="decimal" placeholder="0" autocomplete="off">
       <p id="inv-error" class="error" role="alert"></p>`,
     botones: [
@@ -2351,19 +2382,53 @@ async function contarProducto(p) {
         clase: 'btn-primario',
         accion: () => {
           const error = (m) => { $('#inv-error').textContent = m; return MANTENER_ABIERTA; };
-          let costo = enInventario.costo;
+          let costo = costoBase;
+          let medida = null;
+          let unidadesCaja = null;
           if (sinCosto) {
             costo = leerPrecio($('#inv-costo').value);
             if (costo === null || Number.isNaN(costo)) return error('Escriba el precio de costo. Ejemplo: 7.50');
+          } else if (esPaquete && modo === 'paquete') {
+            medida = { uno, varios };
+          } else if (esPaquete) {
+            unidadesCaja = parseInt($('#inv-trae').value, 10);
+            if (!(unidadesCaja > 0)) { $('#inv-trae').focus(); return error(`Escriba cuántas unidades trae ${/a$/.test(uno) ? 'la' : 'el'} ${uno}. Ejemplo: 48`); }
+            costo = Math.round((p.precioCosto / unidadesCaja) * 100) / 100;
           }
           const cantidad = leerCantidad($('#inv-cantidad').value);
           if (cantidad === null) return error('Escriba cuántos hay.');
           if (Number.isNaN(cantidad)) return error('La cantidad no es válida. Ejemplo: 12 o 2.5');
-          return { costo, cantidad, guardarCosto: sinCosto && esAdmin() && $('#inv-guardar-costo')?.checked };
+          return {
+            costo, cantidad, medida, unidadesCaja,
+            guardarCosto: sinCosto && esAdmin() && $('#inv-guardar-costo')?.checked,
+            guardarTrae: !!unidadesCaja && esAdmin() && $('#inv-guardar-trae')?.checked,
+          };
         },
       },
     ],
-    alAbrir: () => { enterEnviaModal(); ($(sinCosto ? '#inv-costo' : '#inv-cantidad')).focus(); },
+    alAbrir: () => {
+      enterEnviaModal();
+      const actualizar = () => {
+        if (!esPaquete) return;
+        $$('#modal-cuerpo .inv-modo .selector-opcion').forEach((b) => b.classList.toggle('activo', b.dataset.modo === modo));
+        $('#inv-por-unidad').classList.toggle('oculto', modo !== 'unidad');
+        $('#inv-cantidad-etiqueta').textContent = modo === 'paquete' ? `Cantidad de ${varios}` : 'Cantidad de unidades';
+        const n = parseInt($('#inv-trae').value, 10);
+        $('#inv-unitario').textContent = n > 0
+          ? `${q(p.precioCosto)} ÷ ${n} = ${q(Math.round((p.precioCosto / n) * 100) / 100)} por unidad`
+          : `Escriba cuántas trae para saber el costo por unidad`;
+      };
+      if (esPaquete) {
+        $$('#modal-cuerpo .inv-modo .selector-opcion').forEach((b) => b.addEventListener('click', () => {
+          modo = b.dataset.modo;
+          actualizar();
+          (modo === 'unidad' && !$('#inv-trae').value ? $('#inv-trae') : $('#inv-cantidad')).focus();
+        }));
+        $('#inv-trae').addEventListener('input', actualizar);
+      }
+      actualizar();
+      ($(sinCosto ? '#inv-costo' : '#inv-cantidad')).focus();
+    },
   });
   if (!r) return;
   if (r.guardarCosto) {
@@ -2371,7 +2436,15 @@ async function contarProducto(p) {
     ponerLocal(datos.productos, { id: p.id, ...cambios });
     enNube(fb.updateDoc(refDoc('productos', p.id), cambios));
   }
-  agregarAlInventario({ productoId: p.id, codigo: p.codigo || '', nombre: p.nombre, costo: r.costo, medida: sinCosto ? null : medida, manual: false }, r.cantidad);
+  if (r.guardarTrae) {
+    const cambios = { costoUnidades: r.unidadesCaja, actualizado: new Date().toISOString(), actualizadoPor: sesion.nombre };
+    ponerLocal(datos.productos, { id: p.id, ...cambios });
+    enNube(fb.updateDoc(refDoc('productos', p.id), cambios));
+  }
+  agregarAlInventario({
+    productoId: p.id, codigo: p.codigo || '', nombre: p.nombre, costo: r.costo, medida: r.medida, manual: false,
+    ...(r.unidadesCaja ? { unidadesCaja: r.unidadesCaja } : {}),
+  }, r.cantidad);
 }
 
 /**

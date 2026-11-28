@@ -941,3 +941,8 @@ html[data-tema="grafito"] {
 /* Si se quita, se atenúa la tarjeta pero el aviso y los botones se siguen viendo claros */
 .linea-factura.excluida { opacity: 1; }
 .linea-factura.excluida > *:not(.ya-existe):not(.fila-check) { opacity: 0.45; }
+
+/* Inventario: contar por cajas o por unidades sueltas */
+.modal-caja .inv-modo { margin-bottom: 2px; }
+.modal-caja p.etiqueta { margin-bottom: 4px; }
+.inv-unitario { color: var(--verde); font-weight: 800; margin: 6px 0 0 !important; font-size: 0.98rem; }
