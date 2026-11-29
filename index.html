@@ -16,7 +16,11 @@
   <link rel="stylesheet" href="css/styles.css">
   <script>
     // Color elegido en Ajustes: se aplica antes de dibujar la app (sin parpadeo)
-    try { var tema = localStorage.getItem('abarroterias_vc_tema'); if (tema && tema !== 'azul') document.documentElement.dataset.tema = tema; } catch (e) {}
+    try {
+      var tema = localStorage.getItem('abarroterias_vc_tema');
+      if (tema === 'propio') document.documentElement.setAttribute('style', localStorage.getItem('abarroterias_vc_tema_css') || '');
+      else if (tema && tema !== 'azul') document.documentElement.dataset.tema = tema;
+    } catch (e) {}
   </script>
 </head>
 <body class="sin-sesion">
@@ -187,9 +191,12 @@
       </div>
 
       <div class="tarjeta">
-        <h2>Color de la app</h2>
-        <p class="texto-suave">Elija el color que más le guste. Se guarda en este teléfono.</p>
+        <div class="fila-titulo-tema"><h2>Color de la app</h2><span id="nombre-tema" class="pequeno texto-suave"></span></div>
         <div id="lista-temas" class="temas"></div>
+        <div id="tema-propio" class="tema-propio oculto">
+          <label class="color-propio"><input type="color" id="color-1" autocomplete="off"><span>Color 1</span></label>
+          <label class="color-propio"><input type="color" id="color-2" autocomplete="off"><span>Color 2</span></label>
+        </div>
       </div>
 
       <div class="tarjeta solo-admin">
