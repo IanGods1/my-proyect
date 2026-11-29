@@ -154,6 +154,7 @@
       </div>
       <p id="ayuda-precio" class="ayuda-busqueda oculto">Escriba un precio de venta: <strong>8</strong> (de Q8.00 a Q8.99), <strong>8.50</strong> (exacto) o <strong>5-10</strong> (de Q5 a Q10).</p>
       <div id="filtro-categorias" class="chips" role="tablist" aria-label="Filtrar por categoría"></div>
+      <select id="filtro-empresa" class="input filtro-empresa" aria-label="Filtrar por empresa"></select>
       <p id="conteo-productos" class="conteo"></p>
       <ul id="lista-productos" class="lista"></ul>
       <button id="btn-agregar-producto" class="fab solo-admin" aria-label="Agregar producto"><svg class="ico" aria-hidden="true"><use href="#i-mas"/></svg></button>
@@ -249,6 +250,10 @@
 
         <label class="etiqueta" for="f-nombre">Nombre del producto *</label>
         <input id="f-nombre" type="text" class="input" placeholder="Ej. Coca-Cola 600 ml" maxlength="80">
+
+        <label class="etiqueta" for="f-empresa">Empresa / marca</label>
+        <input id="f-empresa" type="text" class="input" placeholder="Ej. Coca-Cola, Pepsi, Lala" list="lista-empresas" maxlength="40">
+        <datalist id="lista-empresas"></datalist>
 
         <div class="dos-columnas">
           <div>

@@ -58,10 +58,11 @@ const ESQUEMA = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['descripcion', 'nombre', 'cantidad', 'unidadesPorPaquete', 'totalLinea', 'costoUnitario', 'productoId', 'categoriaId', 'confianza', 'nota'],
+        required: ['descripcion', 'nombre', 'empresa', 'cantidad', 'unidadesPorPaquete', 'totalLinea', 'costoUnitario', 'productoId', 'categoriaId', 'confianza', 'nota'],
         properties: {
           descripcion: { type: 'string' },
           nombre: { type: 'string' },
+          empresa: anulable('string'),
           cantidad: anulable('number'),
           unidadesPorPaquete: anulable('number'),
           totalLinea: anulable('number'),
@@ -90,6 +91,7 @@ Reglas:
 - "costoUnitario": lo que cuesta UNA unidad individual para vender en la tienda, en quetzales, con impuestos incluidos como se pagaron. Calcúlalo así: precio por paquete ÷ unidadesPorPaquete (o totalLinea ÷ unidades totales). Redondea a 2 decimales. Si no puedes calcularlo, null.
 - "productoId": el id del producto de la lista de productos registrados SOLO si estás seguro de que es el mismo producto (misma marca, presentación y tamaño). Las abreviaturas de la factura y los alias guardados ayudan. Si dudas, null: es mejor crear uno nuevo que confundir productos.
 - "categoriaId": el id de la categoría más adecuada de la lista de categorías, o null si ninguna sirve.
+- "empresa": la marca o empresa fabricante a la que pertenece el producto, escrita de forma corta y siempre igual (ej. "Coca-Cola", "Pepsi", "Lala", "Bimbo", "Colgate"). Productos de una misma empresa llevan el mismo nombre (Sprite y Fanta son de "Coca-Cola"; 7Up y Gatorade, de "Pepsi"). Si la lista de empresas registradas trae una que corresponde, úsala escrita igual. No es la distribuidora que vende. Si no se sabe, null.
 - "confianza": "alta" si leíste todo claro; "media" si adivinaste algo; "baja" si la línea es difícil de leer o el costo por unidad es dudoso. Explica la duda en "nota" (en español, corto).
 - "proveedor": el nombre del proveedor o tienda que vende. "fecha": la fecha de la factura como aparece, o null.
 - "advertencias": problemas generales en español (foto borrosa, factura cortada, líneas ilegibles).
@@ -103,7 +105,8 @@ function textoDeListas(productos, categorias) {
     })
     .join('\n');
   const lineasCategorias = categorias.map((c) => `${c.id} | ${c.nombre}`).join('\n');
-  return `CATEGORÍAS (id | nombre):\n${lineasCategorias || '(ninguna)'}\n\nPRODUCTOS REGISTRADOS (id | nombre | alias en facturas anteriores):\n${lineasProductos || '(ninguno todavía)'}`;
+  const empresas = [...new Set(productos.map((p) => (p.empresa || '').trim()).filter(Boolean))].sort();
+  return `CATEGORÍAS (id | nombre):\n${lineasCategorias || '(ninguna)'}\n\nEMPRESAS YA REGISTRADAS:\n${empresas.join(' ; ') || '(ninguna todavía)'}\n\nPRODUCTOS REGISTRADOS (id | nombre | alias en facturas anteriores):\n${lineasProductos || '(ninguno todavía)'}`;
 }
 
 /** Errores en palabras sencillas. */
@@ -170,6 +173,7 @@ export async function leerFactura(llave, fotoBase64, { productos, categorias }, 
     productoId: idsProductos.has(l.productoId) ? l.productoId : null,
     categoriaId: idsCategorias.has(l.categoriaId) ? l.categoriaId : null,
     costoUnitario: typeof l.costoUnitario === 'number' && l.costoUnitario >= 0 ? Math.round(l.costoUnitario * 100) / 100 : null,
+    empresa: typeof l.empresa === 'string' ? l.empresa.trim().slice(0, 40) : '',
   }));
   return datos;
 }

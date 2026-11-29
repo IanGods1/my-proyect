@@ -216,6 +216,29 @@ function textoCosto(p, { corto = false } = {}) {
 }
 const COSTO_POR_UNIDAD = { costoPresentacion: 'unidad', costoUnidades: null, costoPresentacionTexto: '' };
 
+/* ---- Empresa / marca a la que pertenece el producto (Coca-Cola, Pepsi, Lala…) ---- */
+/** Empresas registradas en la sucursal, sin repetir (sin importar mayúsculas, tildes ni espacios). */
+function listaEmpresas() {
+  const vistas = new Map();
+  datos.productos.forEach((p) => {
+    const e = String(p.empresa || '').trim();
+    if (!e) return;
+    const k = claveNombre(e);
+    const actual = vistas.get(k);
+    if (actual) actual.cantidad++;
+    else vistas.set(k, { nombre: e, cantidad: 1 });
+  });
+  return [...vistas.values()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }));
+}
+/** Escribe la empresa igual que una ya registrada ("coca cola" → "Coca-Cola"), para que no se dupliquen. */
+function limpiarEmpresa(texto) {
+  const t = String(texto || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+  if (!t) return '';
+  const igual = listaEmpresas().find((e) => claveNombre(e.nombre) === claveNombre(t));
+  return igual ? igual.nombre : t;
+}
+const mismaEmpresa = (p, empresa) => !!empresa && claveNombre(p.empresa || '') === claveNombre(empresa);
+
 /** Nombre para comparar: sin mayúsculas, tildes, espacios ni signos ("Coca-Cola 600 ml" = "coca cola 600ml"). */
 const claveNombre = (nombre) => normalizar(nombre).replace(/[^a-z0-9ñ]/g, '');
 
@@ -905,7 +928,14 @@ function renderEscanear() {
 /* ---------------- Pantalla: Lista de productos ---------------- */
 let filtroCategoria = 'todas'; // 'todas' | 'sin' | id de categoría
 
+let filtroEmpresa = ''; // '' = todas
+
 function renderFiltros() {
+  const empresas = listaEmpresas();
+  if (filtroEmpresa && !empresas.some((e) => e.nombre === filtroEmpresa)) filtroEmpresa = '';
+  $('#filtro-empresa').innerHTML = `<option value="">Empresa: todas</option>` +
+    empresas.map((e) => `<option value="${esc(e.nombre)}" ${e.nombre === filtroEmpresa ? 'selected' : ''}>${esc(e.nombre)} (${e.cantidad})</option>`).join('');
+  $('#filtro-empresa').classList.toggle('oculto', !empresas.length);
   const hayHuerfanos = datos.productos.some((p) => !categoriaPorId(p.categoriaId));
   if (filtroCategoria !== 'todas' && filtroCategoria !== 'sin' && !categoriaPorId(filtroCategoria)) filtroCategoria = 'todas';
   if (filtroCategoria === 'sin' && !hayHuerfanos) filtroCategoria = 'todas';
@@ -948,6 +978,7 @@ function rangoDePrecio(texto) {
 function productosFiltrados() {
   const escrito = $('#buscar').value;
   const enCategoria = (p) => {
+    if (filtroEmpresa && !mismaEmpresa(p, filtroEmpresa)) return false;
     if (filtroCategoria === 'sin') return !categoriaPorId(p.categoriaId);
     if (filtroCategoria !== 'todas') return p.categoriaId === filtroCategoria;
     return true;
@@ -1021,7 +1052,7 @@ function renderListaProductos() {
     <li class="item">
       <div class="item-info" data-accion="ver" data-id="${p.id}">
         <div class="item-nombre">${esc(p.nombre)}</div>
-        <div class="item-sub"><span class="etiqueta-cat">${esc(nombreCategoria(p.categoriaId))}</span></div>
+        <div class="item-sub"><span class="etiqueta-cat">${esc(nombreCategoria(p.categoriaId))}</span>${p.empresa ? ` <span class="etiqueta-empresa">${esc(p.empresa)}</span>` : ''}</div>
         <div class="item-precios">
           <div class="precio-bloque"><small>Venta</small><span class="item-precio">${q(p.precioVenta)}</span></div>
           <div class="precio-bloque"><small>Costo</small><span class="item-costo">${textoCosto(p)}</span></div>
@@ -1077,6 +1108,7 @@ function renderDetalle(id) {
       <div class="detalle-fila"><span>Precio de costo</span><span>${textoCosto(p)}</span></div>
       ${p.descripcion ? `<div class="detalle-fila"><span>Comentario</span><span>${esc(p.descripcion)}</span></div>` : ''}
       <div class="detalle-fila"><span>Ganancia</span><span class="${g ? (g.ganancia >= 0 ? 'positivo' : 'negativo') : ''}">${g ? q(g.ganancia) + (g.porcentaje !== null ? ` (${g.porcentaje}%)` : '') : '—'}</span></div>
+      <div class="detalle-fila"><span>Empresa / marca</span><span>${esc(p.empresa || '—')}</span></div>
       <div class="detalle-fila"><span>Lugar de compra</span><span>${esc(p.lugarCompra || '—')}</span></div>
       <div class="detalle-fila"><span>Categoría</span><span>${esc(nombreCategoria(p.categoriaId))}</span></div>
       <div class="detalle-fila"><span>Última modificación</span><span>${esc(fecha)}${quien}</span></div>
@@ -1123,7 +1155,12 @@ function llenarSelectCategorias(seleccion) {
   $('#f-categoria').dataset.anterior = $('#f-categoria').value;
 }
 
+function llenarEmpresas() {
+  $('#lista-empresas').innerHTML = listaEmpresas().map((e) => `<option value="${esc(e.nombre)}"></option>`).join('');
+}
+
 function llenarLugares() {
+  llenarEmpresas();
   const lugares = [...new Set(datos.productos.map((p) => (p.lugarCompra || '').trim()).filter(Boolean))]
     .sort((a, b) => a.localeCompare(b, 'es'));
   $('#lista-lugares').innerHTML = lugares.map((l) => `<option value="${esc(l)}"></option>`).join('');
@@ -1144,6 +1181,7 @@ function renderFormulario(estado) {
   $('#f-descripcion').value = p ? (p.descripcion || '') : '';
   verPresentacion();
   $('#f-lugar').value = p ? (p.lugarCompra || '') : '';
+  $('#f-empresa').value = p ? (p.empresa || '') : (filtroEmpresa || '');
   llenarSelectCategorias(p ? p.categoriaId : (filtroCategoria !== 'todas' ? filtroCategoria : ''));
   llenarLugares();
   $('#f-error').textContent = '';
@@ -1229,6 +1267,7 @@ async function guardarFormulario(e) {
   const venta = leerPrecio($('#f-venta').value);
   const costo = leerPrecio($('#f-costo').value);
   const lugar = $('#f-lugar').value.trim();
+  const empresa = limpiarEmpresa($('#f-empresa').value);
   let categoriaId = $('#f-categoria').value;
   if (categoriaId === '__nueva') categoriaId = '';
 
@@ -1276,6 +1315,7 @@ async function guardarFormulario(e) {
     ...presentacion,
     descripcion,
     lugarCompra: lugar,
+    empresa,
     categoriaId: categoriaId || null,
     actualizado: new Date().toISOString(),
     actualizadoPor: sesion.nombre,
@@ -1838,6 +1878,7 @@ function armarFactura(r) {
       unidadesFactura: l.unidadesPorPaquete > 1 ? l.unidadesPorPaquete : null,
       ventaEditada: false,
       categoriaId: l.categoriaId || '',
+      empresa: l.empresa || '',
       cantidad: l.cantidad,
       unidadesPorPaquete: l.unidadesPorPaquete,
       totalLinea: l.totalLinea,
@@ -1938,6 +1979,8 @@ function renderLineaFactura(l, i) {
       ${pres === 'otro' ? `
         <label class="etiqueta">¿Por qué es el costo?</label>
         <input class="input" type="text" maxlength="30" data-campo="otroTexto" placeholder="Ej. quintal, tira" value="${esc(l.otroTexto || '')}">` : ''}
+      <label class="etiqueta">Empresa / marca</label>
+      <input class="input" type="text" maxlength="40" data-campo="empresa" list="lista-empresas" placeholder="Ej. Coca-Cola, Lala" value="${esc(l.empresa || (existente && existente.empresa) || '')}">
       <label class="etiqueta">Comentario (opcional)</label>
       <input class="input" type="text" maxlength="120" data-campo="comentario" value="${esc(l.comentario || (existente && existente.descripcion) || '')}" placeholder="Ej. Bolsa de 100, se vende por unidad">
       ${existente ? '' : `
@@ -1951,6 +1994,7 @@ function renderLineaFactura(l, i) {
 
 function renderFactura() {
   if (!facturaActual) { irAPestana('escanear'); return; }
+  llenarEmpresas();
   const f = facturaActual;
   $('#vista-factura').innerHTML = `
     <div class="tarjeta">
@@ -2022,7 +2066,7 @@ function alCambiarFactura(e) {
       const venta = li.querySelector('[data-campo="venta"]');
       if (venta) venta.value = l.venta;
     }
-  } else if (campo === 'otroTexto' || campo === 'comentario') {
+  } else if (campo === 'otroTexto' || campo === 'comentario' || campo === 'empresa') {
     l[campo] = el.value;
   } else if (campo === 'venta') {
     l.venta = el.value;
@@ -2079,6 +2123,8 @@ function guardarFactura() {
       const cambios = { precioCosto: costo, ...presentacion, aliasFactura: alias, actualizado: ahora, actualizadoPor: sesion.nombre };
       const comentario = String(l.comentario || '').trim().replace(/\s+/g, ' ').slice(0, 120);
       if (comentario) cambios.descripcion = comentario;
+      const empresa = limpiarEmpresa(l.empresa);
+      if (empresa) cambios.empresa = empresa;
       if (proveedor) cambios.lugarCompra = proveedor;
       ponerLocal(datos.productos, { id: p.id, ...cambios });
       ops.push((lote) => lote.update(refDoc('productos', p.id), cambios));
@@ -2087,6 +2133,7 @@ function guardarFactura() {
       const nuevo = {
         codigo: '', nombre, precioVenta: venta, precioCosto: costo, ...presentacion, lugarCompra: proveedor,
         descripcion: String(l.comentario || '').trim().replace(/\s+/g, ' ').slice(0, 120),
+        empresa: limpiarEmpresa(l.empresa),
         categoriaId: l.categoriaId || null, aliasFactura: l.descripcion ? [l.descripcion] : [],
         creado: ahora, actualizado: ahora, actualizadoPor: sesion.nombre,
       };
@@ -2529,6 +2576,7 @@ async function productoNuevoEnInventario(codigo = '') {
     const ref = fb.doc(refColeccion('productos'));
     const nuevo = {
       codigo, nombre: r.nombre, precioVenta: r.venta, precioCosto: r.costo, ...COSTO_POR_UNIDAD, lugarCompra: '', categoriaId: null,
+      empresa: inventario.empresa || '', // si se está contando por empresa (ej. Coca-Cola), queda en esa
       creado: ahora, actualizado: ahora, actualizadoPor: sesion.nombre,
     };
     ponerLocal(datos.productos, { id: ref.id, ...nuevo });
@@ -2548,37 +2596,83 @@ function escanearParaInventario() {
 }
 
 async function buscarParaInventario() {
+  // La empresa elegida se queda puesta en la hoja (ej. mientras se cuenta la cámara de Coca-Cola)
+  let empresa = inventario.empresa || '';
+  if (empresa && !listaEmpresas().some((e) => e.nombre === empresa)) empresa = '';
+  let viendoEmpresas = false;
+
   const resultados = (texto) => {
     const t = normalizar(texto);
     const c = limpiarCodigo(texto);
-    const lista = ordenarPorNombre(datos.productos.filter((p) => !t ||
-      normalizar(p.nombre).includes(t) || (c && (p.codigo || '').includes(c)))).slice(0, 40);
-    if (!lista.length) return '<p class="texto-suave centrado">No se encontraron productos.</p>';
+    const lista = ordenarPorNombre(datos.productos.filter((p) => (!empresa || mismaEmpresa(p, empresa)) && (!t ||
+      normalizar(p.nombre).includes(t) || (c && (p.codigo || '').includes(c))))).slice(0, empresa ? 300 : 40);
+    if (!lista.length) return `<p class="texto-suave centrado">${empresa ? `No hay productos de ${esc(empresa)}${t ? ' con ese nombre' : ''}.` : 'No se encontraron productos.'}</p>`;
     return lista.map((p) => `
       <button type="button" class="inv-resultado" data-id="${esc(p.id)}">
         <span>${esc(p.nombre)}</span>
         <span class="inv-resultado-costo">${typeof p.precioCosto === 'number' ? textoCosto(p, { corto: true }) : 'sin costo'}</span>
       </button>`).join('');
   };
+  const listaDeEmpresas = () => {
+    const empresas = listaEmpresas();
+    if (!empresas.length) {
+      return '<p class="texto-suave centrado">Todavía no hay productos con empresa. Póngala al agregar un producto o al leer una factura.</p>';
+    }
+    return `<button type="button" class="inv-resultado inv-empresa ${empresa ? '' : 'activa'}" data-empresa="">
+        <span>Todas las empresas</span><span class="inv-resultado-costo">${datos.productos.length}</span>
+      </button>` + empresas.map((e) => `
+      <button type="button" class="inv-resultado inv-empresa ${e.nombre === empresa ? 'activa' : ''}" data-empresa="${esc(e.nombre)}">
+        <span>${esc(e.nombre)}</span><span class="inv-resultado-costo">${e.cantidad} producto${e.cantidad === 1 ? '' : 's'}</span>
+      </button>`).join('');
+  };
+
   const elegido = await modal({
     titulo: 'Buscar producto',
     html: `
-      <div class="buscador">
+      <div id="inv-filtro-empresa" class="inv-filtro-empresa oculto"></div>
+      <div class="buscador" id="inv-buscador">
         ${ico('buscar', 'buscador-icono')}
         <input id="inv-buscar" class="input" type="search" placeholder="Nombre o código" autocomplete="off">
       </div>
-      <div id="inv-resultados" class="inv-resultados">${resultados('')}</div>
+      <div id="inv-resultados" class="inv-resultados"></div>
+      <button type="button" class="btn btn-secundario btn-bloque" data-empresas>${ico('etiqueta')}<span id="inv-btn-empresas">Buscar por empresa</span></button>
       <button type="button" class="btn btn-contorno btn-bloque" data-nuevo>${ico('mas')}No está en la lista</button>`,
     botones: [{ texto: 'Cerrar', clase: 'btn-secundario', valor: null }],
     alAbrir: (cerrar) => {
       const input = $('#inv-buscar');
-      input.addEventListener('input', () => { $('#inv-resultados').innerHTML = resultados(input.value); });
+      const dibujar = () => {
+        const filtro = $('#inv-filtro-empresa');
+        filtro.classList.toggle('oculto', !empresa || viendoEmpresas);
+        filtro.innerHTML = empresa ? `<span>Empresa: <strong>${esc(empresa)}</strong></span>
+          <button type="button" class="inv-quitar-empresa" data-quitar-empresa aria-label="Quitar filtro de empresa">${ico('cerrar')}</button>` : '';
+        $('#inv-buscador').classList.toggle('oculto', viendoEmpresas);
+        $('#modal-cuerpo [data-nuevo]').classList.toggle('oculto', viendoEmpresas);
+        $('#inv-btn-empresas').textContent = viendoEmpresas ? 'Volver a los productos' : (empresa ? 'Cambiar de empresa' : 'Buscar por empresa');
+        $('#inv-resultados').innerHTML = viendoEmpresas ? listaDeEmpresas() : resultados(input.value);
+        input.placeholder = empresa ? `Buscar en ${empresa}` : 'Nombre o código';
+      };
+      const elegirEmpresa = (nombre) => {
+        empresa = nombre;
+        inventario.empresa = nombre;
+        guardarInventario();
+        viendoEmpresas = false;
+        input.value = '';
+        dibujar();
+      };
+      input.addEventListener('input', dibujar);
       $('#inv-resultados').addEventListener('click', (e) => {
+        const emp = e.target.closest('[data-empresa]');
+        if (emp) { elegirEmpresa(emp.dataset.empresa); return; }
         const b = e.target.closest('[data-id]');
         if (b) cerrar(b.dataset.id);
       });
+      $('#inv-filtro-empresa').addEventListener('click', (e) => {
+        if (e.target.closest('[data-quitar-empresa]')) elegirEmpresa('');
+      });
+      $('#modal-cuerpo [data-empresas]').addEventListener('click', () => { viendoEmpresas = !viendoEmpresas; dibujar(); });
       $('#modal-cuerpo [data-nuevo]').addEventListener('click', () => cerrar('__nuevo'));
-      input.focus();
+      dibujar();
+      if (!empresa) input.focus();
     },
   });
   if (!elegido) return;
@@ -2948,6 +3042,7 @@ function limpiarRespaldo(d) {
       costoPresentacionTexto: typeof p.costoPresentacionTexto === 'string' ? p.costoPresentacionTexto.slice(0, 30) : '',
       descripcion: typeof p.descripcion === 'string' ? p.descripcion.slice(0, 120) : '',
       lugarCompra: String(p.lugarCompra || ''),
+      empresa: typeof p.empresa === 'string' ? p.empresa.slice(0, 40) : '',
       categoriaId: p.categoriaId ? String(p.categoriaId) : null,
       creado: p.creado || null,
       actualizado: p.actualizado || null,
@@ -3087,6 +3182,7 @@ function conectarEventos() {
   // Lista de productos
   $('#buscar').addEventListener('input', renderListaProductos);
   $$('.selector-opcion').forEach((b) => b.addEventListener('click', () => cambiarModoBusqueda(b.dataset.modo)));
+  $('#filtro-empresa').addEventListener('change', (e) => { filtroEmpresa = e.target.value; renderProductos(); });
   $('#filtro-categorias').addEventListener('click', (e) => {
     const chip = e.target.closest('.chip');
     if (!chip) return;
