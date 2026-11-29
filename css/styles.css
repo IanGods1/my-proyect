@@ -813,7 +813,7 @@ button.chip-usuario { font-family: inherit; cursor: default; color: var(--texto-
 .inv-acciones-arriba .btn-enlace { align-self: center; }
 
 /* Ventanas con teclado: centradas en el espacio que queda libre arriba del teclado */
-.modal.con-teclado { align-items: center; padding-top: 12px; padding-bottom: 12px; }
+.modal.con-teclado { align-items: center; padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: 12px; }
 /* El fondo oscuro también cubre la franja entre la ventana y el teclado */
 .modal::after {
   content: '';
@@ -960,3 +960,6 @@ html[data-tema="grafito"] {
 .inv-quitar-empresa .ico { width: 18px; height: 18px; }
 .inv-empresa.activa { border-color: rgba(var(--acento-claro-rgb), 0.8); background: rgba(var(--acento-rgb), 0.25); }
 .modal-caja [data-empresas] { margin-bottom: 8px; }
+
+/* Lista del buscador del inventario: ocupa casi media pantalla y se achica cuando sale el teclado */
+.modal.con-teclado .inv-resultados { max-height: calc(var(--alto-visible, 100dvh) * 0.36); }
