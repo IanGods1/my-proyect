@@ -860,6 +860,7 @@ function mostrar(estado, { sinScroll = false } = {}) {
   if (vista === 'detalle' && cargado.productos && !productoPorId(estado.id)) vista = 'productos';
   if (vista === 'formulario' && estado.id && cargado.productos && !productoPorId(estado.id)) vista = 'productos';
 
+  if (vista !== 'productos' && seleccionando) { seleccionando = false; seleccion.clear(); } // salir de "Seleccionar varios"
   const seccion = vista === 'noregistrado' ? 'detalle' : vista;
   $$('.vista').forEach((v) => v.classList.add('oculto'));
   $('#vista-' + seccion).classList.remove('oculto');
@@ -1014,7 +1015,62 @@ function cambiarModoBusqueda(modo) {
   input.focus();
 }
 
+/* Seleccionar varios productos (administradores) para ponerles la empresa de una vez */
+let seleccionando = false;
+const seleccion = new Set();
+
+function actualizarBarraSeleccion() {
+  const activo = seleccionando && esAdmin();
+  $('#barra-seleccion').classList.toggle('oculto', !activo);
+  $('#btn-seleccionar').classList.toggle('oculto', activo);
+  $('#btn-agregar-producto').classList.toggle('oculto', activo);
+  const boton = $('#sel-poner-empresa');
+  boton.classList.toggle('oculto', !activo || !seleccion.size);
+  boton.innerHTML = `${ico('etiqueta')}Poner empresa (${seleccion.size})`;
+}
+
+function terminarSeleccion() {
+  seleccionando = false;
+  seleccion.clear();
+  actualizarBarraSeleccion();
+  renderListaProductos();
+}
+
+async function ponerEmpresaASeleccion() {
+  const ids = [...seleccion].filter((id) => productoPorId(id));
+  if (!ids.length) return;
+  llenarEmpresas();
+  const empresas = listaEmpresas();
+  const r = await modal({
+    titulo: `Empresa de ${ids.length} producto${ids.length === 1 ? '' : 's'}`,
+    html: `
+      ${empresas.length ? `<div class="chips chips-empresa">${empresas.slice(0, 12).map((e) => `<button type="button" class="chip" data-empresa="${esc(e.nombre)}">${esc(e.nombre)}</button>`).join('')}</div>` : ''}
+      <label class="etiqueta" for="sel-empresa">Empresa / marca</label>
+      <input id="sel-empresa" class="input" type="text" maxlength="40" list="lista-empresas" placeholder="Ej. Coca-Cola, Pepsi, Lala" autocomplete="off">
+      <p class="pequeno texto-suave">Si la deja vacía, se les quita la empresa.</p>`,
+    botones: [
+      { texto: 'Cancelar', clase: 'btn-secundario', valor: null },
+      { texto: 'Guardar', clase: 'btn-primario', accion: () => ({ empresa: limpiarEmpresa($('#sel-empresa').value) }) },
+    ],
+    alAbrir: () => {
+      $$('#modal-cuerpo [data-empresa]').forEach((b) => b.addEventListener('click', () => {
+        $('#sel-empresa').value = b.dataset.empresa;
+        $$('#modal-cuerpo [data-empresa]').forEach((x) => x.classList.toggle('activo', x === b));
+      }));
+    },
+  });
+  if (!r) return;
+  const ahora = new Date().toISOString();
+  const cambios = { empresa: r.empresa, actualizado: ahora, actualizadoPor: sesion.nombre };
+  ids.forEach((id) => ponerLocal(datos.productos, { id, ...cambios }));
+  enNube(escribirEnGrupos(ids.map((id) => (lote) => lote.update(refDoc('productos', id), cambios))));
+  aviso(r.empresa ? `${ids.length} producto${ids.length === 1 ? '' : 's'} en ${r.empresa} ✔` : 'Empresa quitada');
+  terminarSeleccion();
+  renderFiltros();
+}
+
 function renderListaProductos() {
+  actualizarBarraSeleccion();
   if (!cargado.productos) {
     $('#conteo-productos').textContent = '';
     $('#lista-productos').innerHTML = '<li class="vacio">Cargando productos…</li>';
@@ -1043,14 +1099,16 @@ function renderListaProductos() {
       : '<li class="vacio">No se encontraron productos.</li>';
     return;
   }
-  const acciones = (p) => (esAdmin() ? `
+  const marcando = seleccionando && esAdmin();
+  const acciones = (p) => (esAdmin() && !marcando ? `
       <div class="item-acciones">
         <button class="btn-icono-peq" data-accion="editar" data-id="${p.id}" aria-label="Editar">${ico('editar')}</button>
         <button class="btn-icono-peq peligro" data-accion="eliminar" data-id="${p.id}" aria-label="Eliminar">${ico('eliminar')}</button>
       </div>` : '');
   $('#lista-productos').innerHTML = lista.map((p) => `
-    <li class="item">
-      <div class="item-info" data-accion="ver" data-id="${p.id}">
+    <li class="item ${marcando && seleccion.has(p.id) ? 'marcado' : ''}">
+      ${marcando ? `<span class="casilla-sel" data-accion="marcar" data-id="${p.id}">${seleccion.has(p.id) ? ico('guardar') : ''}</span>` : ''}
+      <div class="item-info" data-accion="${marcando ? 'marcar' : 'ver'}" data-id="${p.id}">
         <div class="item-nombre">${esc(p.nombre)}</div>
         <div class="item-sub"><span class="etiqueta-cat">${esc(nombreCategoria(p.categoriaId))}</span>${p.empresa ? ` <span class="etiqueta-empresa">${esc(p.empresa)}</span>` : ''}</div>
         <div class="item-precios">
@@ -1421,32 +1479,85 @@ const TEMAS = [
   { id: 'rosa', nombre: 'Rosa', c1: '#f472b6', c2: '#be185d', fondo: '#0f030a' },
   { id: 'grafito', nombre: 'Grafito', c1: '#7c8ba1', c2: '#475569', fondo: '#050607' },
 ];
+const CLAVE_TEMA_PROPIO = 'abarroterias_vc_tema_propio';
+const CLAVE_TEMA_CSS = 'abarroterias_vc_tema_css'; // (el mismo nombre se usa en index.html)
 const temaActual = () => {
   try { return localStorage.getItem(CLAVE_TEMA) || 'azul'; } catch (_) { return 'azul'; }
 };
+const coloresPropios = () => {
+  try { return { c1: '#f97316', c2: '#7c3aed', ...JSON.parse(localStorage.getItem(CLAVE_TEMA_PROPIO) || '{}') }; } catch (_) { return { c1: '#f97316', c2: '#7c3aed' }; }
+};
+
+/* "Mi color": a partir de dos colores se arman todos los tonos de la app */
+const aRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) || 0);
+const aHex = (rgb) => '#' + rgb.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+const mezclar = (rgb, otro, t) => rgb.map((v, i) => v + (otro[i] - v) * t);
+const oscuro = (rgb, f) => rgb.map((v) => v * f);
+function cssPropio(c1, c2) {
+  const a = aRgb(c1); const b = aRgb(c2);
+  const claro = mezclar(a, [255, 255, 255], 0.5);
+  const base = mezclar(a, b, 0.3); // los fondos llevan un poquito del segundo color
+  const r = (x) => x.map(Math.round).join(', ');
+  const v = {
+    '--azul': aHex(a), '--azul-claro': aHex(claro), '--acento-rgb': r(a), '--acento-claro-rgb': r(claro),
+    '--acento-1': aHex(a), '--acento-2': aHex(b), '--brillo-2-rgb': r(b), '--brillo-3-rgb': r(claro),
+    '--fondo': aHex(oscuro(base, 0.06)), '--fondo-rgb': r(oscuro(base, 0.06)),
+    '--fondo-2': aHex(oscuro(base, 0.14)), '--fondo-2-rgb': r(oscuro(base, 0.14)), '--fondo-2b': aHex(oscuro(base, 0.17)),
+    '--tarjeta': aHex(oscuro(base, 0.17)), '--tarjeta-2': aHex(oscuro(base, 0.245)), '--tarjeta-2-rgb': r(oscuro(base, 0.245)),
+    '--borde': aHex(oscuro(base, 0.43)), '--modal-rgb': r(oscuro(base, 0.42)),
+  };
+  return Object.entries(v).map(([k, x]) => `${k}: ${x}`).join('; ');
+}
 
 function aplicarTema(id) {
-  const t = TEMAS.find((x) => x.id === id) || TEMAS[0];
-  if (t.id === 'azul') delete document.documentElement.dataset.tema;
-  else document.documentElement.dataset.tema = t.id;
+  const raiz = document.documentElement;
   const meta = document.querySelector('meta[name="theme-color"]');
+  if (id === 'propio') {
+    const { c1, c2 } = coloresPropios();
+    const css = cssPropio(c1, c2);
+    delete raiz.dataset.tema;
+    raiz.setAttribute('style', css);
+    try { localStorage.setItem(CLAVE_TEMA_CSS, css); } catch (_) { /* nada */ }
+    if (meta) meta.setAttribute('content', aHex(oscuro(mezclar(aRgb(c1), aRgb(c2), 0.3), 0.06)));
+    return;
+  }
+  const t = TEMAS.find((x) => x.id === id) || TEMAS[0];
+  raiz.removeAttribute('style');
+  if (t.id === 'azul') delete raiz.dataset.tema;
+  else raiz.dataset.tema = t.id;
   if (meta) meta.setAttribute('content', t.fondo);
 }
 
+const nombreTema = (id) => (id === 'propio' ? 'Mi color' : (TEMAS.find((x) => x.id === id) || TEMAS[0]).nombre);
+
 function renderTemas() {
   const actual = temaActual();
+  const { c1, c2 } = coloresPropios();
   $('#lista-temas').innerHTML = TEMAS.map((t) => `
     <button type="button" class="tema ${t.id === actual ? 'activo' : ''}" data-tema="${t.id}" aria-label="Color ${t.nombre}">
       <span class="tema-muestra" style="background: linear-gradient(135deg, ${t.c1}, ${t.c2})">${t.id === actual ? ico('guardar') : ''}</span>
-      ${t.nombre}
-    </button>`).join('');
+    </button>`).join('') + `
+    <button type="button" class="tema tema-mio ${actual === 'propio' ? 'activo' : ''}" data-tema="propio" aria-label="Mi color">
+      <span class="tema-muestra" style="background: ${actual === 'propio' ? `linear-gradient(135deg, ${c1}, ${c2})` : 'conic-gradient(#f43f5e, #f97316, #eab308, #22c55e, #06b6d4, #6366f1, #d946ef, #f43f5e)'}">${actual === 'propio' ? ico('guardar') : '<b>+</b>'}</span>
+    </button>`;
+  $('#nombre-tema').textContent = nombreTema(actual);
+  $('#tema-propio').classList.toggle('oculto', actual !== 'propio');
+  $('#color-1').value = c1;
+  $('#color-2').value = c2;
 }
 
 function elegirTema(id) {
   try { localStorage.setItem(CLAVE_TEMA, id); } catch (_) { /* nada */ }
   aplicarTema(id);
   renderTemas();
-  aviso(`Color: ${(TEMAS.find((x) => x.id === id) || TEMAS[0]).nombre}`);
+  aviso(id === 'propio' ? 'Mi color: escoja el Color 1 y el Color 2' : `Color: ${nombreTema(id)}`);
+}
+
+function cambiarColorPropio(guardar) {
+  const colores = { c1: $('#color-1').value, c2: $('#color-2').value };
+  try { localStorage.setItem(CLAVE_TEMA_PROPIO, JSON.stringify(colores)); } catch (_) { /* nada */ }
+  aplicarTema('propio');
+  if (guardar) { renderTemas(); aviso('Su color quedó guardado ✔'); }
 }
 
 /* ---------------- Pantalla: Ajustes ---------------- */
@@ -3155,6 +3266,10 @@ function conectarEventos() {
     const b = e.target.closest('[data-tema]');
     if (b) elegirTema(b.dataset.tema);
   });
+  ['#color-1', '#color-2'].forEach((sel) => {
+    $(sel).addEventListener('input', () => cambiarColorPropio(false));
+    $(sel).addEventListener('change', () => cambiarColorPropio(true));
+  });
   // Sucursales (solo administradores)
   $('#chip-usuario').addEventListener('click', () => { if (esAdmin()) elegirSucursal(); });
   $('#btn-nueva-sucursal').addEventListener('click', agregarSucursal);
@@ -3193,12 +3308,19 @@ function conectarEventos() {
     const el = e.target.closest('[data-accion]');
     if (!el) return;
     const { accion, id } = el.dataset;
-    if (accion === 'ver') navegar({ vista: 'detalle', id });
+    if (accion === 'marcar') {
+      if (seleccion.has(id)) seleccion.delete(id); else seleccion.add(id);
+      renderListaProductos();
+    } else if (accion === 'ver') navegar({ vista: 'detalle', id });
     else if (accion === 'editar') navegar({ vista: 'formulario', id });
     else if (accion === 'eliminar') { if (await eliminarProducto(id)) renderProductos(); }
     else if (accion === 'ir-escanear') irAPestana('escanear');
   });
   $('#btn-agregar-producto').addEventListener('click', () => navegar({ vista: 'formulario' }));
+  $('#btn-seleccionar').addEventListener('click', () => { seleccionando = true; seleccion.clear(); renderListaProductos(); });
+  $('#sel-cancelar').addEventListener('click', terminarSeleccion);
+  $('#sel-todos').addEventListener('click', () => { productosFiltrados().forEach((p) => seleccion.add(p.id)); renderListaProductos(); });
+  $('#sel-poner-empresa').addEventListener('click', ponerEmpresaASeleccion);
 
   // Formulario
   $('#form-producto').addEventListener('submit', guardarFormulario);

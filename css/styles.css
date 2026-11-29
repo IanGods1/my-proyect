@@ -885,21 +885,29 @@ html[data-tema="grafito"] {
   --tarjeta: #171b21; --tarjeta-2: #1f252d; --borde: #353d48; --tarjeta-2-rgb: 31, 37, 45; --modal-rgb: 55, 62, 72;
 }
 
-/* Selector de color en Ajustes */
-.temas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 4px; }
-.tema {
-  display: flex; flex-direction: column; align-items: center; gap: 6px;
-  padding: 10px 4px; border-radius: 16px; border: 1px solid var(--vidrio-borde);
-  background: rgba(255, 255, 255, 0.04); color: var(--texto-suave);
-  font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer;
-}
+/* Selector de color en Ajustes: una fila de círculos pequeños */
+.fila-titulo-tema { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.fila-titulo-tema h2 { margin-bottom: 8px; }
+.temas { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; }
+.tema { display: flex; justify-content: center; padding: 0; border: 0; background: none; cursor: pointer; }
 .tema-muestra {
-  position: relative; width: 44px; height: 44px; border-radius: 50%;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 14px rgba(0, 0, 0, 0.4);
+  position: relative; display: flex; align-items: center; justify-content: center;
+  width: 100%; max-width: 34px; aspect-ratio: 1; border-radius: 50%;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 8px rgba(0, 0, 0, 0.4);
+  outline: 2px solid transparent; outline-offset: 2px;
 }
-.tema-muestra .ico { position: absolute; inset: 0; margin: auto; width: 24px; height: 24px; color: #fff; stroke-width: 3; }
-.tema.activo { border-color: rgba(var(--acento-claro-rgb), 0.8); background: rgba(var(--acento-rgb), 0.2); color: var(--texto); }
-@media (max-width: 360px) { .temas { grid-template-columns: repeat(4, 1fr); gap: 6px; } .tema-muestra { width: 38px; height: 38px; } }
+.tema-muestra .ico { width: 16px; height: 16px; color: #fff; stroke-width: 3; }
+.tema-muestra b { color: #fff; font-size: 1.1rem; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+.tema.activo .tema-muestra { outline-color: #fff; }
+.tema-propio { display: flex; gap: 10px; margin-top: 12px; }
+.color-propio {
+  flex: 1; display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+  border-radius: 12px; border: 1px solid var(--vidrio-borde); background: rgba(255, 255, 255, 0.04);
+  font-size: 0.9rem; font-weight: 700; cursor: pointer;
+}
+.color-propio input { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.color-propio input::-webkit-color-swatch-wrapper { padding: 0; }
+.color-propio input::-webkit-color-swatch { border: 2px solid rgba(255, 255, 255, 0.6); border-radius: 50%; }
 
 /* Logo de la tienda: toma el color elegido en Ajustes */
 .logo-tienda {
@@ -963,3 +971,21 @@ html[data-tema="grafito"] {
 
 /* Lista del buscador del inventario: ocupa casi media pantalla y se achica cuando sale el teclado */
 .modal.con-teclado .inv-resultados { max-height: calc(var(--alto-visible, 100dvh) * 0.36); }
+
+/* Productos: seleccionar varios */
+.fila-conteo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fila-conteo .btn-enlace { color: var(--azul-claro); padding: 4px 0; min-height: 32px; }
+.barra-seleccion { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.item .casilla-sel {
+  flex-shrink: 0; width: 30px; height: 30px; border-radius: 9px; cursor: pointer;
+  border: 2px solid var(--vidrio-borde); background: rgba(0, 0, 0, 0.25);
+  display: flex; align-items: center; justify-content: center;
+}
+.item .casilla-sel .ico { width: 20px; height: 20px; color: #fff; stroke-width: 3; }
+.item.marcado { border-color: rgba(var(--acento-claro-rgb), 0.8); background: rgba(var(--acento-rgb), 0.18); }
+.item.marcado .casilla-sel { background: var(--azul); border-color: var(--azul); }
+.sel-accion {
+  position: fixed; left: 16px; right: 16px; z-index: 6;
+  bottom: calc(var(--nav-alto) + env(safe-area-inset-bottom) + var(--nav-separacion, 10px) + 12px);
+}
+.chips-empresa { flex-wrap: wrap; overflow: visible; margin-bottom: 4px; }
