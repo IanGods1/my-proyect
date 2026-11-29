@@ -860,6 +860,7 @@ function mostrar(estado, { sinScroll = false } = {}) {
   if (vista === 'detalle' && cargado.productos && !productoPorId(estado.id)) vista = 'productos';
   if (vista === 'formulario' && estado.id && cargado.productos && !productoPorId(estado.id)) vista = 'productos';
 
+  if (vista !== 'productos' && seleccionando) { seleccionando = false; seleccion.clear(); } // salir de "Seleccionar varios"
   const seccion = vista === 'noregistrado' ? 'detalle' : vista;
   $$('.vista').forEach((v) => v.classList.add('oculto'));
   $('#vista-' + seccion).classList.remove('oculto');
@@ -1014,7 +1015,62 @@ function cambiarModoBusqueda(modo) {
   input.focus();
 }
 
+/* Seleccionar varios productos (administradores) para ponerles la empresa de una vez */
+let seleccionando = false;
+const seleccion = new Set();
+
+function actualizarBarraSeleccion() {
+  const activo = seleccionando && esAdmin();
+  $('#barra-seleccion').classList.toggle('oculto', !activo);
+  $('#btn-seleccionar').classList.toggle('oculto', activo);
+  $('#btn-agregar-producto').classList.toggle('oculto', activo);
+  const boton = $('#sel-poner-empresa');
+  boton.classList.toggle('oculto', !activo || !seleccion.size);
+  boton.innerHTML = `${ico('etiqueta')}Poner empresa (${seleccion.size})`;
+}
+
+function terminarSeleccion() {
+  seleccionando = false;
+  seleccion.clear();
+  actualizarBarraSeleccion();
+  renderListaProductos();
+}
+
+async function ponerEmpresaASeleccion() {
+  const ids = [...seleccion].filter((id) => productoPorId(id));
+  if (!ids.length) return;
+  llenarEmpresas();
+  const empresas = listaEmpresas();
+  const r = await modal({
+    titulo: `Empresa de ${ids.length} producto${ids.length === 1 ? '' : 's'}`,
+    html: `
+      ${empresas.length ? `<div class="chips chips-empresa">${empresas.slice(0, 12).map((e) => `<button type="button" class="chip" data-empresa="${esc(e.nombre)}">${esc(e.nombre)}</button>`).join('')}</div>` : ''}
+      <label class="etiqueta" for="sel-empresa">Empresa / marca</label>
+      <input id="sel-empresa" class="input" type="text" maxlength="40" list="lista-empresas" placeholder="Ej. Coca-Cola, Pepsi, Lala" autocomplete="off">
+      <p class="pequeno texto-suave">Si la deja vacía, se les quita la empresa.</p>`,
+    botones: [
+      { texto: 'Cancelar', clase: 'btn-secundario', valor: null },
+      { texto: 'Guardar', clase: 'btn-primario', accion: () => ({ empresa: limpiarEmpresa($('#sel-empresa').value) }) },
+    ],
+    alAbrir: () => {
+      $$('#modal-cuerpo [data-empresa]').forEach((b) => b.addEventListener('click', () => {
+        $('#sel-empresa').value = b.dataset.empresa;
+        $$('#modal-cuerpo [data-empresa]').forEach((x) => x.classList.toggle('activo', x === b));
+      }));
+    },
+  });
+  if (!r) return;
+  const ahora = new Date().toISOString();
+  const cambios = { empresa: r.empresa, actualizado: ahora, actualizadoPor: sesion.nombre };
+  ids.forEach((id) => ponerLocal(datos.productos, { id, ...cambios }));
+  enNube(escribirEnGrupos(ids.map((id) => (lote) => lote.update(refDoc('productos', id), cambios))));
+  aviso(r.empresa ? `${ids.length} producto${ids.length === 1 ? '' : 's'} en ${r.empresa} ✔` : 'Empresa quitada');
+  terminarSeleccion();
+  renderFiltros();
+}
+
 function renderListaProductos() {
+  actualizarBarraSeleccion();
   if (!cargado.productos) {
     $('#conteo-productos').textContent = '';
     $('#lista-productos').innerHTML = '<li class="vacio">Cargando productos…</li>';
@@ -1043,14 +1099,16 @@ function renderListaProductos() {
       : '<li class="vacio">No se encontraron productos.</li>';
     return;
   }
-  const acciones = (p) => (esAdmin() ? `
+  const marcando = seleccionando && esAdmin();
+  const acciones = (p) => (esAdmin() && !marcando ? `
       <div class="item-acciones">
         <button class="btn-icono-peq" data-accion="editar" data-id="${p.id}" aria-label="Editar">${ico('editar')}</button>
         <button class="btn-icono-peq peligro" data-accion="eliminar" data-id="${p.id}" aria-label="Eliminar">${ico('eliminar')}</button>
       </div>` : '');
   $('#lista-productos').innerHTML = lista.map((p) => `
-    <li class="item">
-      <div class="item-info" data-accion="ver" data-id="${p.id}">
+    <li class="item ${marcando && seleccion.has(p.id) ? 'marcado' : ''}">
+      ${marcando ? `<span class="casilla-sel" data-accion="marcar" data-id="${p.id}">${seleccion.has(p.id) ? ico('guardar') : ''}</span>` : ''}
+      <div class="item-info" data-accion="${marcando ? 'marcar' : 'ver'}" data-id="${p.id}">
         <div class="item-nombre">${esc(p.nombre)}</div>
         <div class="item-sub"><span class="etiqueta-cat">${esc(nombreCategoria(p.categoriaId))}</span>${p.empresa ? ` <span class="etiqueta-empresa">${esc(p.empresa)}</span>` : ''}</div>
         <div class="item-precios">
@@ -3193,12 +3251,19 @@ function conectarEventos() {
     const el = e.target.closest('[data-accion]');
     if (!el) return;
     const { accion, id } = el.dataset;
-    if (accion === 'ver') navegar({ vista: 'detalle', id });
+    if (accion === 'marcar') {
+      if (seleccion.has(id)) seleccion.delete(id); else seleccion.add(id);
+      renderListaProductos();
+    } else if (accion === 'ver') navegar({ vista: 'detalle', id });
     else if (accion === 'editar') navegar({ vista: 'formulario', id });
     else if (accion === 'eliminar') { if (await eliminarProducto(id)) renderProductos(); }
     else if (accion === 'ir-escanear') irAPestana('escanear');
   });
   $('#btn-agregar-producto').addEventListener('click', () => navegar({ vista: 'formulario' }));
+  $('#btn-seleccionar').addEventListener('click', () => { seleccionando = true; seleccion.clear(); renderListaProductos(); });
+  $('#sel-cancelar').addEventListener('click', terminarSeleccion);
+  $('#sel-todos').addEventListener('click', () => { productosFiltrados().forEach((p) => seleccion.add(p.id)); renderListaProductos(); });
+  $('#sel-poner-empresa').addEventListener('click', ponerEmpresaASeleccion);
 
   // Formulario
   $('#form-producto').addEventListener('submit', guardarFormulario);

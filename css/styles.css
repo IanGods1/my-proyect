@@ -963,3 +963,21 @@ html[data-tema="grafito"] {
 
 /* Lista del buscador del inventario: ocupa casi media pantalla y se achica cuando sale el teclado */
 .modal.con-teclado .inv-resultados { max-height: calc(var(--alto-visible, 100dvh) * 0.36); }
+
+/* Productos: seleccionar varios */
+.fila-conteo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fila-conteo .btn-enlace { color: var(--azul-claro); padding: 4px 0; min-height: 32px; }
+.barra-seleccion { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.item .casilla-sel {
+  flex-shrink: 0; width: 30px; height: 30px; border-radius: 9px; cursor: pointer;
+  border: 2px solid var(--vidrio-borde); background: rgba(0, 0, 0, 0.25);
+  display: flex; align-items: center; justify-content: center;
+}
+.item .casilla-sel .ico { width: 20px; height: 20px; color: #fff; stroke-width: 3; }
+.item.marcado { border-color: rgba(var(--acento-claro-rgb), 0.8); background: rgba(var(--acento-rgb), 0.18); }
+.item.marcado .casilla-sel { background: var(--azul); border-color: var(--azul); }
+.sel-accion {
+  position: fixed; left: 16px; right: 16px; z-index: 6;
+  bottom: calc(var(--nav-alto) + env(safe-area-inset-bottom) + var(--nav-separacion, 10px) + 12px);
+}
+.chips-empresa { flex-wrap: wrap; overflow: visible; margin-bottom: 4px; }

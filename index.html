@@ -155,8 +155,16 @@
       <p id="ayuda-precio" class="ayuda-busqueda oculto">Escriba un precio de venta: <strong>8</strong> (de Q8.00 a Q8.99), <strong>8.50</strong> (exacto) o <strong>5-10</strong> (de Q5 a Q10).</p>
       <div id="filtro-categorias" class="chips" role="tablist" aria-label="Filtrar por categoría"></div>
       <select id="filtro-empresa" class="input filtro-empresa" aria-label="Filtrar por empresa"></select>
-      <p id="conteo-productos" class="conteo"></p>
+      <div class="fila-conteo">
+        <p id="conteo-productos" class="conteo"></p>
+        <button type="button" id="btn-seleccionar" class="btn-enlace solo-admin">Seleccionar varios</button>
+      </div>
+      <div id="barra-seleccion" class="barra-seleccion oculto">
+        <button type="button" id="sel-todos" class="btn btn-secundario btn-compacto">Marcar todos</button>
+        <button type="button" id="sel-cancelar" class="btn btn-contorno btn-compacto">Terminar</button>
+      </div>
       <ul id="lista-productos" class="lista"></ul>
+      <button type="button" id="sel-poner-empresa" class="btn btn-primario btn-grande sel-accion oculto"></button>
       <button id="btn-agregar-producto" class="fab solo-admin" aria-label="Agregar producto"><svg class="ico" aria-hidden="true"><use href="#i-mas"/></svg></button>
     </section>
 
