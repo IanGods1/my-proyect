@@ -946,3 +946,17 @@ html[data-tema="grafito"] {
 .modal-caja .inv-modo { margin-bottom: 2px; }
 .modal-caja p.etiqueta { margin-bottom: 4px; }
 .inv-unitario { color: var(--verde); font-weight: 800; margin: 6px 0 0 !important; font-size: 0.98rem; }
+
+/* Empresa / marca */
+.etiqueta-empresa { display: inline-block; font-size: 0.82rem; font-weight: 700; color: var(--texto-suave);
+  border: 1px solid var(--vidrio-borde); border-radius: 999px; padding: 1px 10px; }
+.filtro-empresa { min-height: 46px; font-size: 1rem; padding: 8px 12px; }
+.inv-filtro-empresa { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: rgba(var(--acento-rgb), 0.18); border: 1px solid rgba(var(--acento-claro-rgb), 0.5);
+  border-radius: 12px; padding: 6px 6px 6px 12px; margin-bottom: 8px; }
+.inv-filtro-empresa.oculto { display: none; }
+.inv-quitar-empresa { width: 36px; height: 36px; border: none; border-radius: 10px; background: rgba(255,255,255,0.08); color: var(--texto);
+  display: flex; align-items: center; justify-content: center; }
+.inv-quitar-empresa .ico { width: 18px; height: 18px; }
+.inv-empresa.activa { border-color: rgba(var(--acento-claro-rgb), 0.8); background: rgba(var(--acento-rgb), 0.25); }
+.modal-caja [data-empresas] { margin-bottom: 8px; }
