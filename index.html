@@ -129,7 +129,7 @@
       <div class="tarjeta">
         <label for="codigo-manual" class="etiqueta">¿No se puede escanear? Escriba el código:</label>
         <form id="form-codigo-manual" class="fila-input" autocomplete="off">
-          <input id="codigo-manual" type="text" inputmode="numeric" placeholder="Ej. 7401234567890" class="input">
+          <input id="codigo-manual" type="text" inputmode="numeric" placeholder="Ej. 7401234567890" class="input" autocomplete="off">
           <button type="submit" class="btn btn-secundario">Buscar</button>
         </form>
       </div>
@@ -150,7 +150,7 @@
       </div>
       <div class="buscador">
         <svg class="ico buscador-icono" aria-hidden="true"><use href="#i-buscar"/></svg>
-        <input id="buscar" type="search" placeholder="Buscar por nombre o código" class="input" autocomplete="off">
+        <input id="buscar" type="search" placeholder="Buscar producto o código" class="input" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" name="buscar-producto">
       </div>
       <p id="ayuda-precio" class="ayuda-busqueda oculto">Escriba un precio de venta: <strong>8</strong> (de Q8.00 a Q8.99), <strong>8.50</strong> (exacto) o <strong>5-10</strong> (de Q5 a Q10).</p>
       <div id="filtro-categorias" class="chips" role="tablist" aria-label="Filtrar por categoría"></div>
@@ -163,7 +163,7 @@
     <!-- ============ CATEGORÍAS (admin) ============ -->
     <section id="vista-categorias" class="vista oculto">
       <form id="form-nueva-categoria" class="fila-input tarjeta" autocomplete="off">
-        <input id="nueva-categoria" type="text" placeholder="Nueva categoría" class="input" maxlength="40">
+        <input id="nueva-categoria" type="text" placeholder="Nueva categoría" class="input" maxlength="40" autocomplete="off">
         <button type="submit" class="btn btn-primario">Agregar</button>
       </form>
       <ul id="lista-categorias" class="lista"></ul>
@@ -244,15 +244,15 @@
 
         <label class="etiqueta" for="f-codigo">Código de barras</label>
         <div class="fila-input">
-          <input id="f-codigo" type="text" inputmode="numeric" class="input" placeholder="Código de barras">
+          <input id="f-codigo" type="text" inputmode="numeric" class="input" placeholder="Código de barras" autocomplete="off">
           <button type="button" id="f-escanear" class="btn btn-secundario" aria-label="Escanear código"><svg class="ico" aria-hidden="true"><use href="#i-escanear"/></svg></button>
         </div>
 
         <label class="etiqueta" for="f-nombre">Nombre del producto *</label>
-        <input id="f-nombre" type="text" class="input" placeholder="Ej. Coca-Cola 600 ml" maxlength="80">
+        <input id="f-nombre" type="text" class="input" placeholder="Ej. Coca-Cola 600 ml" maxlength="80" autocomplete="off">
 
         <label class="etiqueta" for="f-empresa">Empresa / marca</label>
-        <input id="f-empresa" type="text" class="input" placeholder="Ej. Coca-Cola, Pepsi, Lala" list="lista-empresas" maxlength="40">
+        <input id="f-empresa" type="text" class="input" placeholder="Ej. Coca-Cola, Pepsi, Lala" list="lista-empresas" maxlength="40" autocomplete="off">
         <datalist id="lista-empresas"></datalist>
 
         <div class="dos-columnas">
@@ -260,14 +260,14 @@
             <label class="etiqueta" for="f-venta">Precio de venta *</label>
             <div class="input-moneda">
               <span>Q</span>
-              <input id="f-venta" type="text" inputmode="decimal" class="input" placeholder="0.00">
+              <input id="f-venta" type="text" inputmode="decimal" class="input" placeholder="0.00" autocomplete="off">
             </div>
           </div>
           <div>
             <label class="etiqueta" for="f-costo">Precio de costo</label>
             <div class="input-moneda">
               <span>Q</span>
-              <input id="f-costo" type="text" inputmode="decimal" class="input" placeholder="0.00">
+              <input id="f-costo" type="text" inputmode="decimal" class="input" placeholder="0.00" autocomplete="off">
             </div>
           </div>
         </div>
@@ -289,21 +289,21 @@
           </div>
           <div id="f-unidades-caja" class="oculto">
             <label class="etiqueta" for="f-unidades">¿Cuántas trae?</label>
-            <input id="f-unidades" type="text" inputmode="numeric" class="input" placeholder="Si sabe">
+            <input id="f-unidades" type="text" inputmode="numeric" class="input" placeholder="Si sabe" autocomplete="off">
           </div>
         </div>
         <div id="f-otro-caja" class="oculto">
           <label class="etiqueta" for="f-otro">¿Por qué es el costo?</label>
-          <input id="f-otro" type="text" class="input" maxlength="30" placeholder="Ej. quintal, tira">
+          <input id="f-otro" type="text" class="input" maxlength="30" placeholder="Ej. quintal, tira" autocomplete="off">
         </div>
         <p id="f-ganancia" class="ganancia"></p>
 
         <label class="etiqueta" for="f-lugar">Lugar de compra / proveedor</label>
-        <input id="f-lugar" type="text" class="input" placeholder="Ej. Distribuidora La Económica" list="lista-lugares" maxlength="60">
+        <input id="f-lugar" type="text" class="input" placeholder="Ej. Distribuidora La Económica" list="lista-lugares" maxlength="60" autocomplete="off">
         <datalist id="lista-lugares"></datalist>
 
         <label class="etiqueta" for="f-descripcion">Comentario (opcional)</label>
-        <input id="f-descripcion" type="text" class="input" maxlength="120" placeholder="Ej. Caja de 12 sobres, se vende por sobre">
+        <input id="f-descripcion" type="text" class="input" maxlength="120" placeholder="Ej. Caja de 12 sobres, se vende por sobre" autocomplete="off">
 
         <label class="etiqueta" for="f-categoria">Categoría</label>
         <select id="f-categoria" class="input"></select>

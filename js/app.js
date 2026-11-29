@@ -754,7 +754,7 @@ function confirmar(titulo, mensaje, textoSi = 'Sí', peligro = false) {
 function pedirTexto(titulo, valorInicial = '', placeholder = '') {
   return modal({
     titulo,
-    html: `<input id="modal-input" class="input" type="text" maxlength="40" placeholder="${esc(placeholder)}" value="${esc(valorInicial)}">`,
+    html: `<input id="modal-input" class="input" type="text" maxlength="40" placeholder="${esc(placeholder)}" value="${esc(valorInicial)}" autocomplete="off">`,
     botones: [
       { texto: 'Cancelar', clase: 'btn-secundario', valor: null },
       { texto: 'Guardar', clase: 'btn-primario', accion: () => $('#modal-input').value.trim() },
@@ -1007,7 +1007,7 @@ function cambiarModoBusqueda(modo) {
   $$('.selector-opcion').forEach((b) => b.classList.toggle('activo', b.dataset.modo === modo));
   const input = $('#buscar');
   input.value = '';
-  input.placeholder = modo === 'precio' ? 'Precio, ej. 8.50 o 5-10' : 'Buscar por nombre o código';
+  input.placeholder = modo === 'precio' ? 'Precio, ej. 8.50 o 5-10' : 'Buscar producto o código';
   input.inputMode = modo === 'precio' ? 'decimal' : 'text';
   $('#ayuda-precio').classList.toggle('oculto', modo !== 'precio');
   renderListaProductos();
@@ -1533,9 +1533,9 @@ async function nuevoUsuario() {
         <select id="nu-sucursal" class="input">${opcionesDeSucursal(sucursalActual)}</select>
       </div>
       <label class="etiqueta" for="nu-nombre">Nombre</label>
-      <input id="nu-nombre" class="input" type="text" maxlength="40" placeholder="Ej. María López">
+      <input id="nu-nombre" class="input" type="text" maxlength="40" placeholder="Ej. María López" autocomplete="off">
       <label class="etiqueta" for="nu-usuario">Usuario (para entrar)</label>
-      <input id="nu-usuario" class="input" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" placeholder="Ej. maria">
+      <input id="nu-usuario" class="input" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" placeholder="Ej. maria" autocomplete="off">
       ${camposClave('nu')}
       <p id="nu-error" class="error" role="alert"></p>`,
     botones: [
@@ -1950,11 +1950,11 @@ function renderLineaFactura(l, i) {
           </div>
         </div>` : `
         <label class="etiqueta">Nombre</label>
-        <input class="input" type="text" maxlength="80" data-campo="nombre" value="${esc(l.nombre)}">`}
+        <input class="input" type="text" maxlength="80" data-campo="nombre" value="${esc(l.nombre)}" autocomplete="off">`}
       <div class="dos-columnas">
         <div>
           <label class="etiqueta">Costo por ${esc(nombrePresentacion(presLinea(l)))}</label>
-          <div class="input-moneda"><span>Q</span><input class="input" type="text" inputmode="decimal" data-campo="costo" value="${esc(l.costo)}"></div>
+          <div class="input-moneda"><span>Q</span><input class="input" type="text" inputmode="decimal" data-campo="costo" value="${esc(l.costo)}" autocomplete="off"></div>
           ${notaUnitario}
           ${antes}
         </div>
@@ -1962,7 +1962,7 @@ function renderLineaFactura(l, i) {
           <label class="etiqueta">Precio de venta</label>
           ${existente
             ? `<p class="valor-fijo">${q(existente.precioVenta)}</p><p class="pequeno texto-suave">No se cambia</p>`
-            : `<div class="input-moneda"><span>Q</span><input class="input" type="text" inputmode="decimal" data-campo="venta" value="${esc(l.venta)}"></div>
+            : `<div class="input-moneda"><span>Q</span><input class="input" type="text" inputmode="decimal" data-campo="venta" value="${esc(l.venta)}" autocomplete="off"></div>
                <p class="pequeno texto-suave">Sugerido (+${Math.round(MARGEN_SUGERIDO * 100)} %)</p>`}
         </div>
       </div>
@@ -1973,16 +1973,16 @@ function renderLineaFactura(l, i) {
         </div>
         ${['unidad', 'docena'].includes(pres) ? '' : `<div>
           <label class="etiqueta">¿Cuántas trae?</label>
-          <input class="input" type="text" inputmode="numeric" data-campo="unidades" placeholder="Si sabe" value="${l.unidades ? esc(String(l.unidades)) : ''}">
+          <input class="input" type="text" inputmode="numeric" data-campo="unidades" placeholder="Si sabe" value="${l.unidades ? esc(String(l.unidades)) : ''}" autocomplete="off">
         </div>`}
       </div>
       ${pres === 'otro' ? `
         <label class="etiqueta">¿Por qué es el costo?</label>
-        <input class="input" type="text" maxlength="30" data-campo="otroTexto" placeholder="Ej. quintal, tira" value="${esc(l.otroTexto || '')}">` : ''}
+        <input class="input" type="text" maxlength="30" data-campo="otroTexto" placeholder="Ej. quintal, tira" value="${esc(l.otroTexto || '')}" autocomplete="off">` : ''}
       <label class="etiqueta">Empresa / marca</label>
-      <input class="input" type="text" maxlength="40" data-campo="empresa" list="lista-empresas" placeholder="Ej. Coca-Cola, Lala" value="${esc(l.empresa || (existente && existente.empresa) || '')}">
+      <input class="input" type="text" maxlength="40" data-campo="empresa" list="lista-empresas" placeholder="Ej. Coca-Cola, Lala" value="${esc(l.empresa || (existente && existente.empresa) || '')}" autocomplete="off">
       <label class="etiqueta">Comentario (opcional)</label>
-      <input class="input" type="text" maxlength="120" data-campo="comentario" value="${esc(l.comentario || (existente && existente.descripcion) || '')}" placeholder="Ej. Bolsa de 100, se vende por unidad">
+      <input class="input" type="text" maxlength="120" data-campo="comentario" value="${esc(l.comentario || (existente && existente.descripcion) || '')}" placeholder="Ej. Bolsa de 100, se vende por unidad" autocomplete="off">
       ${existente ? '' : `
         <label class="etiqueta">Categoría</label>
         <select class="input" data-campo="categoriaId">
@@ -1999,7 +1999,7 @@ function renderFactura() {
   $('#vista-factura').innerHTML = `
     <div class="tarjeta">
       <label class="etiqueta" for="fa-proveedor">Proveedor / lugar de compra</label>
-      <input id="fa-proveedor" class="input" type="text" maxlength="60" data-campo="proveedor" value="${esc(f.proveedor)}">
+      <input id="fa-proveedor" class="input" type="text" maxlength="60" data-campo="proveedor" value="${esc(f.proveedor)}" autocomplete="off">
       ${f.fecha ? `<p class="texto-suave">Fecha de la factura: ${esc(f.fecha)}</p>` : ''}
       <p id="fa-resumen" class="texto-suave"></p>
       ${f.advertencias.map((a) => `<p class="advertencia">${ico('alerta')} ${esc(a)}</p>`).join('')}
@@ -2290,7 +2290,7 @@ async function pedirNombreNegocio(titulo, textoBoton, valor) {
     titulo,
     html: `
       <label class="etiqueta" for="inv-negocio">¿De qué negocio es el inventario?</label>
-      <input id="inv-negocio" class="input" type="text" maxlength="40" value="${esc(valor)}" placeholder="Ej. Abarroterías VC">
+      <input id="inv-negocio" class="input" type="text" maxlength="40" value="${esc(valor)}" placeholder="Ej. Abarroterías VC" autocomplete="off">
       <p id="inv-negocio-error" class="error" role="alert"></p>`,
     botones: [
       { texto: 'Cancelar', clase: 'btn-secundario', valor: null },
@@ -2402,7 +2402,7 @@ async function contarProducto(p) {
       ${sinCosto ? `
         <p class="texto-suave">Este producto no tiene precio de costo.</p>
         <label class="etiqueta" for="inv-costo">Precio de costo</label>
-        <div class="input-moneda"><span>Q</span><input id="inv-costo" class="input" type="text" inputmode="decimal" placeholder="0.00"></div>
+        <div class="input-moneda"><span>Q</span><input id="inv-costo" class="input" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
         ${esAdmin() ? '<label class="fila-check inv-check"><input type="checkbox" id="inv-guardar-costo" checked><span>Guardar este costo en el producto</span></label>' : ''}`
       : `<div class="inv-costo-grande">${q(costoBase)}</div>
          <p class="texto-suave centrado">${esPaquete ? `precio de costo por ${esc(uno)}` : (presentacionDe(p) !== 'unidad' ? `costo por unidad (${esc(textoCosto(p, { corto: true }))})` : 'precio de costo')}</p>`}
@@ -2509,15 +2509,15 @@ async function productoNuevoEnInventario(codigo = '') {
         ? 'Este producto no está en la lista. Regístrelo y se agrega a la hoja.'
         : 'Este producto no está en la lista. Agréguelo a la hoja; el administrador lo registrará después.'}</p>
       <label class="etiqueta" for="inv-n-nombre">Nombre del producto</label>
-      <input id="inv-n-nombre" class="input" type="text" maxlength="80" placeholder="Ej. Galletas María 200 g">
+      <input id="inv-n-nombre" class="input" type="text" maxlength="80" placeholder="Ej. Galletas María 200 g" autocomplete="off">
       <div class="dos-columnas">
         <div>
           <label class="etiqueta" for="inv-n-costo">Precio de costo</label>
-          <div class="input-moneda"><span>Q</span><input id="inv-n-costo" class="input" type="text" inputmode="decimal" placeholder="0.00"></div>
+          <div class="input-moneda"><span>Q</span><input id="inv-n-costo" class="input" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
         </div>
         ${admin ? `<div>
           <label class="etiqueta" for="inv-n-venta">Precio de venta</label>
-          <div class="input-moneda"><span>Q</span><input id="inv-n-venta" class="input" type="text" inputmode="decimal" placeholder="Sugerido"></div>
+          <div class="input-moneda"><span>Q</span><input id="inv-n-venta" class="input" type="text" inputmode="decimal" placeholder="Sugerido" autocomplete="off"></div>
         </div>` : '<div></div>'}
       </div>
       <label class="etiqueta" for="inv-n-cantidad">¿Cuántos hay?</label>
@@ -2632,7 +2632,7 @@ async function buscarParaInventario() {
       <div id="inv-filtro-empresa" class="inv-filtro-empresa oculto"></div>
       <div class="buscador" id="inv-buscador">
         ${ico('buscar', 'buscador-icono')}
-        <input id="inv-buscar" class="input" type="search" placeholder="Nombre o código" autocomplete="off">
+        <input id="inv-buscar" class="input" type="search" placeholder="Buscar producto o código" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" name="buscar-inventario">
       </div>
       <div id="inv-resultados" class="inv-resultados"></div>
       <button type="button" class="btn btn-secundario btn-bloque" data-empresas>${ico('etiqueta')}<span id="inv-btn-empresas">Buscar por empresa</span></button>
@@ -2649,7 +2649,7 @@ async function buscarParaInventario() {
         $('#modal-cuerpo [data-nuevo]').classList.toggle('oculto', viendoEmpresas);
         $('#inv-btn-empresas').textContent = viendoEmpresas ? 'Volver a los productos' : (empresa ? 'Cambiar de empresa' : 'Buscar por empresa');
         $('#inv-resultados').innerHTML = viendoEmpresas ? listaDeEmpresas() : resultados(input.value);
-        input.placeholder = empresa ? `Buscar en ${empresa}` : 'Nombre o código';
+        input.placeholder = empresa ? `Buscar en ${empresa}` : 'Buscar producto o código';
       };
       const elegirEmpresa = (nombre) => {
         empresa = nombre;
@@ -2672,7 +2672,7 @@ async function buscarParaInventario() {
       $('#modal-cuerpo [data-empresas]').addEventListener('click', () => { viendoEmpresas = !viendoEmpresas; dibujar(); });
       $('#modal-cuerpo [data-nuevo]').addEventListener('click', () => cerrar('__nuevo'));
       dibujar();
-      if (!empresa) input.focus();
+      // No se abre el teclado solo: primero se ve la lista; el teclado sale al tocar la casilla
     },
   });
   if (!elegido) return;
@@ -2691,9 +2691,9 @@ async function editarLineaInventario(i) {
     html: `
       ${l.manual ? `
         <label class="etiqueta" for="inv-e-nombre">Nombre</label>
-        <input id="inv-e-nombre" class="input" type="text" maxlength="80" value="${esc(l.nombre)}">
+        <input id="inv-e-nombre" class="input" type="text" maxlength="80" value="${esc(l.nombre)}" autocomplete="off">
         <label class="etiqueta" for="inv-e-costo">Precio de costo</label>
-        <div class="input-moneda"><span>Q</span><input id="inv-e-costo" class="input" type="text" inputmode="decimal" value="${esc(precioTexto(l.costo))}"></div>`
+        <div class="input-moneda"><span>Q</span><input id="inv-e-costo" class="input" type="text" inputmode="decimal" value="${esc(precioTexto(l.costo))}" autocomplete="off"></div>`
       : `<p class="texto-suave">Precio de costo: <strong>${q(l.costo)}</strong></p>`}
       <label class="etiqueta" for="inv-e-cantidad">Cantidad</label>
       <input id="inv-e-cantidad" class="input input-cantidad" type="text" inputmode="decimal" value="${esc(textoCantidad(l.cantidad))}" autocomplete="off">
