@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#050a18">
   <meta name="description" content="Control de precios de productos de Abarroterías VC">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,6 +21,9 @@
       if (tema === 'propio') document.documentElement.setAttribute('style', localStorage.getItem('abarroterias_vc_tema_css') || '');
       else if (tema && tema !== 'azul') document.documentElement.dataset.tema = tema;
     } catch (e) {}
+    // Sin zoom: el iPhone no hace caso a user-scalable=no, así que se frena el gesto de pellizcar (el doble toque lo frena touch-action en styles.css)
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (g) { document.addEventListener(g, function (e) { e.preventDefault(); }, { passive: false }); });
+    document.addEventListener('touchmove', function (e) { if (e.scale !== undefined && e.scale !== 1) e.preventDefault(); }, { passive: false });
   </script>
 </head>
 <body class="sin-sesion">

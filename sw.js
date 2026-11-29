@@ -1,6 +1,6 @@
 /* Guarda la app en el teléfono para que abra sin internet.
    Si cambia algún archivo de la app, suba el número de VERSION. */
-const VERSION = 'san-vicenta-v31';
+const VERSION = 'san-vicenta-v32';
 const ARCHIVOS = [
   './',
   './index.html',

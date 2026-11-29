@@ -989,3 +989,7 @@ html[data-tema="grafito"] {
   bottom: calc(var(--nav-alto) + env(safe-area-inset-bottom) + var(--nav-separacion, 10px) + 12px);
 }
 .chips-empresa { flex-wrap: wrap; overflow: visible; margin-bottom: 4px; }
+
+/* Sin zoom al tocar: sin doble toque para agrandar y las casillas no agrandan la pantalla (iPhone agranda si la letra es menor de 16px) */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+*, *::before, *::after { touch-action: manipulation; }
