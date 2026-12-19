@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+body{width:1600px;height:1000px;overflow:hidden;background:
+radial-gradient(ellipse at 50% 40%,#3a3f4a 0%,#1d2027 60%,#121418 100%);position:relative}
+.glow{position:absolute;left:200px;top:90px;width:1200px;height:700px;filter:blur(90px);opacity:.45;
+background:linear-gradient(120deg,#1b2a7a,#b3142a)}
+.tv{position:absolute;left:180px;top:90px;width:1240px;height:718px;background:#0a0a0c;border-radius:14px;padding:14px;
+box-shadow:0 40px 80px rgba(0,0,0,.6),0 0 0 2px #2a2a2e}
+.tv img{width:100%;height:100%;display:block;border-radius:4px}
+.tv::after{content:"";position:absolute;inset:14px;border-radius:4px;
+background:linear-gradient(115deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,0) 35%)}
+.stand{position:absolute;left:740px;top:808px;width:120px;height:40px;background:linear-gradient(#1a1a1e,#0d0d10)}
+.base{position:absolute;left:620px;top:846px;width:360px;height:14px;border-radius:7px;background:#16161a;box-shadow:0 10px 20px rgba(0,0,0,.6)}
+.mueble{position:absolute;left:0;right:0;top:860px;bottom:0;background:linear-gradient(#3b2c22,#271c15)}
+</style></head><body><div class="glow"></div><div class="mueble"></div><div class="tv"><img src="pantalla-tv.png"></div><div class="stand"></div><div class="base"></div></body></html>

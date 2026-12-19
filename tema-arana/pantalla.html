@@ -1,0 +1,44 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+body{width:1920px;height:1080px;overflow:hidden;font-family:"Helvetica Neue",Arial,sans-serif;color:#fff;
+background:url(fondo-arana-1920x1080.png) center/cover}
+.top{position:absolute;top:56px;left:96px;right:96px;display:flex;justify-content:space-between;align-items:center}
+.pill{padding:14px 28px;border-radius:999px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.28);
+backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);font-size:30px;font-weight:500;display:flex;gap:22px;align-items:center;
+box-shadow:0 8px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35)}
+.row{position:absolute;left:0;right:0;top:430px;display:flex;justify-content:center;gap:64px}
+.tile{width:400px;height:240px;border-radius:36px;position:relative;display:flex;align-items:center;justify-content:center;
+background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.06));
+border:1.5px solid rgba(255,255,255,.35);backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);
+box-shadow:0 20px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.08);overflow:hidden}
+.tile::before{content:"";position:absolute;top:0;left:0;right:0;height:50%;
+background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0));border-radius:36px 36px 0 0}
+.focus{transform:scale(1.12);border:2.5px solid rgba(255,255,255,.85);
+box-shadow:0 0 0 6px rgba(226,35,54,.35),0 0 60px rgba(226,35,54,.65),0 26px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.7)}
+.nf{font-family:"Arial Black",Impact,sans-serif;font-weight:900;font-size:64px;letter-spacing:2px;color:#e50914;
+transform:scaleY(1.25);text-shadow:0 2px 10px rgba(0,0,0,.4)}
+.yt{display:flex;align-items:center;gap:16px;font-size:58px;font-weight:700;letter-spacing:-2px}
+.yt i{width:84px;height:60px;background:#ff0000;border-radius:16px;position:relative;display:block}
+.yt i::after{content:"";position:absolute;left:33px;top:17px;border-left:24px solid #fff;border-top:13px solid transparent;border-bottom:13px solid transparent}
+.dp{font-family:"Brush Script MT","Segoe Script",cursive;font-size:84px;font-style:italic;font-weight:700;
+background:linear-gradient(90deg,#fff,#bfe3ff);-webkit-background-clip:text;color:transparent}
+.dp b{font-family:Arial;font-style:normal;font-size:70px;margin-left:4px}
+.dots{position:absolute;bottom:70px;left:0;right:0;display:flex;justify-content:center;gap:14px}
+.dots span{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.35)}
+.dots span.on{width:40px;border-radius:6px;background:#e22336}
+svg{width:34px;height:34px}
+</style></head><body>
+<div class="top">
+ <div class="pill">8:45 p. m. <span style="opacity:.6">·</span> <span style="opacity:.85">sáb 19 dic</span></div>
+ <div class="pill">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="#fff"/></svg>
+  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+ </div>
+</div>
+<div class="row">
+ <div class="tile focus"><span class="nf">NETFLIX</span></div>
+ <div class="tile"><span class="yt"><i></i>YouTube</span></div>
+ <div class="tile"><span class="dp">Disney<b>+</b></span></div>
+</div>
+<div class="dots"><span class="on"></span><span></span><span></span></div>
+</body></html>
