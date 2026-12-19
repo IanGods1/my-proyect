@@ -1,8 +1,9 @@
 // Pantallas de acceso: primer uso (crear contraseñas), ingreso con un solo campo y "sin internet".
-import { h, icon, passwordField, bigButton } from './dom.js';
+import { h, icon, passwordField, bigButton, logoMark } from './dom.js';
 import { validateNewPassword, MIN_PASSWORD_LENGTH } from '../auth.js';
 
-const shell = (...children) => h('div', { class: 'screen' }, h('main', { class: 'auth' }, ...children));
+const shell = (...children) =>
+  h('div', { class: 'screen auth-screen' }, h('main', { class: 'auth' }, h('div', { class: 'auth-card' }, ...children)), h('p', { class: 'auth-foot' }, 'Guastaccesorio · cases y vidrios templados'));
 
 export function LoadingScreen() {
   return { el: shell(h('div', { class: 'spinner', 'aria-label': 'Cargando' })) };
@@ -57,7 +58,7 @@ export function LoginScreen(app, message) {
   refresh();
   return {
     el: shell(
-      h('div', { class: 'lock' }, icon('lock', 56)),
+      h('div', { class: 'auth-logo' }, logoMark(72)),
       h('h1', null, 'Guastaccesorio'),
       h('p', { class: 'center muted' }, 'Escribe tu contraseña para entrar'),
       message ? h('div', { class: 'banner' }, message) : null,
@@ -103,6 +104,7 @@ export function SetupScreen(app) {
 
   return {
     el: shell(
+      h('div', { class: 'auth-logo' }, logoMark(64)),
       h('h1', null, 'Bienvenido a Guastaccesorio'),
       h('p', { class: 'center' }, `Crea las dos contraseñas de la app. Mínimo ${MIN_PASSWORD_LENGTH} caracteres.`),
       h('div', { class: 'section-title' }, 'Contraseña de ADMINISTRADOR'),
@@ -122,7 +124,7 @@ export function SetupScreen(app) {
 export function NeedsInternetScreen(app, message) {
   return {
     el: shell(
-      h('div', { class: 'lock' }, icon('warning', 56)),
+      h('div', { class: 'auth-logo warn' }, icon('warning', 48)),
       h('h1', null, 'Guastaccesorio'),
       h('p', { class: 'center bold' }, message),
       bigButton('Reintentar', () => app.auth.retry()),

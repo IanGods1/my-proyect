@@ -1,5 +1,5 @@
 // Pantalla principal: buscador con sugerencias.
-import { h, clear, icon, appBar, bigButton, emptyState } from './dom.js';
+import { h, clear, icon, emptyState, logoMark, modelRow } from './dom.js';
 import { searchModels } from '../core/search.js';
 import { modelsList } from '../core/data.js';
 
@@ -38,21 +38,44 @@ export function HomeScreen(app) {
   } }, icon('close'));
   const body = h('div', { class: 'stack' });
 
+  const stat = (value, label, ic) =>
+    h('div', { class: 'stat' }, h('span', { class: 'stat-ic' }, icon(ic, 20)), h('div', { class: 'stat-v' }, value), h('div', { class: 'stat-l' }, label));
+
+  const action = (title, sub, ic, to, primary) =>
+    h(
+      'button',
+      { class: `action${primary ? ' primary' : ''}`, type: 'button', onclick: () => app.router.go(to) },
+      h('span', { class: 'action-ic' }, icon(ic, 24)),
+      h('span', { class: 'grow' }, h('span', { class: 'action-t' }, title), h('span', { class: 'action-s' }, sub)),
+      h('span', { class: 'chev' }, icon('chevron')),
+    );
+
   function renderBody() {
     clearBtn.hidden = query === '';
     const models = modelsList(app.store.data);
     if (query.trim() === '') {
       const nModels = models.length;
       const nGroups = Object.keys(app.store.data.groups).length;
+      const nBrands = new Set(models.map((m) => m.brand)).size;
       clear(
         body,
-        h('p', { class: 'muted' }, 'Escribe un modelo para ver qué otros teléfonos usan el mismo case o el mismo vidrio templado.'),
-        bigButton('Lista de modelos', () => app.router.go('/models'), { icon: 'list' }),
-        isAdmin ? bigButton('Administrar datos', () => app.router.go('/admin'), { icon: 'edit', outline: true }) : null,
-        isAdmin ? bigButton('Configuración', () => app.router.go('/settings'), { icon: 'settings', outline: true }) : null,
         app.store.ready
-          ? h('p', { class: 'muted small' }, `${nModels} modelos registrados · ${nGroups} grupos de compatibilidad`)
-          : h('p', { class: 'muted small' }, 'Cargando datos…'),
+          ? h('div', { class: 'stats' }, stat(nModels, 'modelos', 'phone'), stat(nGroups, 'grupos', 'layers'), stat(nBrands, 'marcas', 'grid'))
+          : h('p', { class: 'muted small center' }, 'Cargando datos…'),
+        h('div', { class: 'section-label' }, 'Accesos'),
+        h(
+          'div',
+          { class: 'actions' },
+          action('Lista de modelos', 'Todos los modelos por marca', 'list', '/models', true),
+          isAdmin ? action('Administrar datos', 'Grupos, importar y exportar', 'edit', '/admin') : null,
+          isAdmin ? action('Configuración', 'Contraseñas, nube y tema', 'settings', '/settings') : null,
+        ),
+        h(
+          'div',
+          { class: 'tip' },
+          h('span', { class: 'tip-ic' }, icon('bulb', 20)),
+          h('p', null, 'Escribe un modelo para ver qué otros teléfonos usan el mismo case o el mismo vidrio templado.'),
+        ),
       );
       return;
     }
@@ -69,14 +92,8 @@ export function HomeScreen(app) {
     }
     clear(
       body,
-      results.map((m) =>
-        h(
-          'button',
-          { class: 'list-item suggestion', type: 'button', onclick: () => app.router.go(`/m/${m.id}`) },
-          h('div', { class: 'grow' }, h('div', { class: 'li-title' }, m.name), h('div', { class: 'li-sub' }, m.brand)),
-          icon('chevron'),
-        ),
-      ),
+      h('div', { class: 'section-label' }, results.length === 1 ? '1 resultado' : `${results.length} resultados`),
+      h('div', { class: 'card' }, results.map((m) => modelRow(m, () => app.router.go(`/m/${m.id}`)))),
     );
   }
 
@@ -85,12 +102,21 @@ export function HomeScreen(app) {
     el: h(
       'div',
       { class: 'screen' },
-      appBar({
-        title: 'Guastaccesorio',
-        subtitle: 'Compatibilidad de cases y vidrios',
-        actions: isAdmin ? [h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Configuración', onclick: () => app.router.go('/settings') }, icon('settings'))] : [],
-      }),
-      h('main', { class: 'content' }, h('div', { class: 'search-wrap' }, icon('search'), input, clearBtn), body),
+      h(
+        'header',
+        { class: 'hero' },
+        h(
+          'div',
+          { class: 'hero-top' },
+          logoMark(40),
+          h('div', { class: 'appbar-title' }, h('div', { class: 'at' }, 'Guastaccesorio'), h('div', { class: 'as' }, 'Compatibilidad de cases y vidrios')),
+          isAdmin ? h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Configuración', onclick: () => app.router.go('/settings') }, icon('settings')) : null,
+        ),
+        h('h1', { class: 'hero-title' }, '¿Qué modelo buscas?'),
+        h('p', { class: 'hero-sub' }, isAdmin ? 'Sesión de administrador' : 'Busca y comparte compatibilidades al instante'),
+        h('div', { class: 'search-wrap' }, icon('search'), input, clearBtn),
+      ),
+      h('main', { class: 'content' }, body),
     ),
     update: renderBody,
   };

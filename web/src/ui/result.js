@@ -1,5 +1,5 @@
 // Resultado de un modelo: pestañas Case / Vidrio templado (con las clases Normal, 9D y Privacy).
-import { h, clear, icon, appBar, emptyState, noteBox, choiceRow } from './dom.js';
+import { h, clear, icon, emptyState, noteBox, choiceRow, avatar, modelRow } from './dom.js';
 import { compatibilityFor, othersOf } from '../core/data.js';
 import { VARIANTS, VARIANT_LABEL, VARIANT_FULL, TYPE_LABEL } from '../core/variants.js';
 
@@ -30,8 +30,10 @@ export function ResultScreen(app, modelId) {
       ['CASE', 'GLASS'].map((t) =>
         h(
           'button',
-          { class: `tab${tab === t ? ' on' : ''}`, type: 'button', role: 'tab', onclick: () => ((tab = t), render()) },
-          tabCount(t) > 0 ? `${TYPE_LABEL[t]} (${tabCount(t)})` : TYPE_LABEL[t],
+          { class: `tab${tab === t ? ' on' : ''}`, type: 'button', role: 'tab', 'aria-selected': String(tab === t), onclick: () => ((tab = t), render()) },
+          icon(t === 'CASE' ? 'phone' : 'shield', 20),
+          TYPE_LABEL[t],
+          tabCount(t) > 0 ? h('span', { class: 'count' }, tabCount(t)) : null,
         ),
       ),
     );
@@ -70,30 +72,49 @@ export function ResultScreen(app, modelId) {
           .map((g) =>
             h(
               'div',
-              { class: 'card variant' },
+              { class: 'card group' },
               h(
                 'div',
                 { class: 'group-head' },
+                h('span', { class: 'group-ic' }, icon(tab === 'CASE' ? 'phone' : 'shield', 18)),
                 h('div', { class: 'grow' }, g.name),
-                isAdmin ? h('button', { class: 'icon-btn', style: { color: 'var(--primary)' }, type: 'button', 'aria-label': 'Editar grupo', onclick: () => app.router.go(`/group/${g.id}`) }, icon('edit')) : h('div', { style: { height: '12px' } }),
+                isAdmin ? h('button', { class: 'icon-btn edit-btn', type: 'button', 'aria-label': 'Editar grupo', onclick: () => app.router.go(`/group/${g.id}`) }, icon('edit', 20)) : null,
               ),
-              g.others.map((m) =>
-                h(
-                  'button',
-                  { class: 'list-item', type: 'button', onclick: () => app.router.go(`/m/${m.id}`) },
-                  h('div', { class: 'grow' }, h('div', { class: 'li-title' }, m.name), h('div', { class: 'li-sub' }, m.brand)),
-                  icon('chevron'),
-                ),
-              ),
+              g.others.map((m) => modelRow(m, () => app.router.go(`/m/${m.id}`))),
               g.note ? noteBox(g.note) : null,
             ),
           ),
       );
     }
 
+    const nCase = tabCount('CASE');
+    const nGlass = tabCount('GLASS');
     clear(
       root,
-      appBar({ title: model?.name ?? 'Modelo', subtitle: model?.brand, onBack: () => app.router.back('/') }),
+      h(
+        'header',
+        { class: 'hero compact' },
+        h(
+          'div',
+          { class: 'hero-top' },
+          h('button', { class: 'icon-btn', 'aria-label': 'Volver', onclick: () => app.router.back('/') }, icon('back')),
+          h('div', { class: 'appbar-title' }, h('div', { class: 'as' }, 'Compatibilidad')),
+        ),
+        h(
+          'div',
+          { class: 'model-head' },
+          model ? avatar(model.brand) : null,
+          h('div', { class: 'grow' }, h('h1', { class: 'hero-title' }, model?.name ?? 'Modelo'), model?.brand ? h('p', { class: 'hero-sub' }, model.brand) : null),
+        ),
+        ready && model
+          ? h(
+              'div',
+              { class: 'hero-pills' },
+              h('span', { class: 'pill' }, icon('phone', 16), `${nCase} con el mismo case`),
+              h('span', { class: 'pill' }, icon('shield', 16), `${nGlass} con el mismo vidrio`),
+            )
+          : null,
+      ),
       tabs,
       h('main', { class: 'content' }, variants, content),
     );

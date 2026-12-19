@@ -1,5 +1,5 @@
 // Lista de todos los modelos por marca. En modo administrador permite agregar, editar y eliminar modelos.
-import { h, clear, icon, appBar, emptyState, openDialog, confirmDialog, toast } from './dom.js';
+import { h, clear, icon, appBar, emptyState, openDialog, confirmDialog, toast, avatar } from './dom.js';
 import { modelsByBrand, modelsList, addModel, updateModel, deleteModel } from '../core/data.js';
 import { searchModels } from '../core/search.js';
 import { knownBrands } from '../core/brands.js';
@@ -52,7 +52,7 @@ export function ModelsScreen(app, { admin }) {
                   h('button', { class: 'icon-btn', style: { color: 'var(--primary)' }, type: 'button', 'aria-label': `Editar ${m.name}`, onclick: () => editDialog(m) }, icon('edit')),
                   h('button', { class: 'icon-btn', style: { color: 'var(--error)' }, type: 'button', 'aria-label': `Eliminar ${m.name}`, onclick: () => remove(m) }, icon('delete')),
                 )
-              : h('button', { class: 'list-item', type: 'button', onclick: () => app.router.go(`/m/${m.id}`) }, h('div', { class: 'grow li-title' }, m.name), icon('chevron')),
+              : h('button', { class: 'list-item', type: 'button', onclick: () => app.router.go(`/m/${m.id}`) }, avatar(m.brand), h('div', { class: 'grow li-title' }, m.name), h('span', { class: 'chev' }, icon('chevron'))),
           ),
         ),
       ]),

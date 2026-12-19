@@ -43,6 +43,11 @@ const PATHS = {
   lock: 'M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z',
   info: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z',
   warning: 'M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z',
+  phone: 'M16 1H8C6.34 1 5 2.34 5 4v16c0 1.66 1.34 3 3 3h8c1.66 0 3-1.34 3-3V4c0-1.66-1.34-3-3-3zm-2 20h-4v-1h4v1zm3.25-3H6.75V4h10.5v14z',
+  layers: 'M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z',
+  shield: 'M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z',
+  bulb: 'M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z',
+  grid: 'M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z',
 };
 
 export function icon(name, size = 24) {
@@ -53,6 +58,43 @@ export function icon(name, size = 24) {
 }
 
 // ---------------------------------------------------------------- Componentes
+
+/** Logotipo de la app (dos teléfonos con la marca de verificación). */
+export function logoMark(size = 40) {
+  const span = document.createElement('span');
+  span.className = 'logo-mark';
+  span.style.width = span.style.height = `${size}px`;
+  span.innerHTML = `<svg viewBox="0 0 512 512" width="${size}" height="${size}" aria-hidden="true"><defs><linearGradient id="lg-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c4a8a"/><stop offset="1" stop-color="#0a2342"/></linearGradient></defs><rect width="512" height="512" rx="128" fill="url(#lg-bg)"/><rect x="215" y="112" width="150" height="280" rx="30" fill="#fff" fill-opacity=".45"/><rect x="157" y="140" width="150" height="280" rx="30" fill="#fff"/><circle cx="186" cy="174" r="13" fill="#0a2342"/><path d="M192 290 L226 324 L276 258" fill="none" stroke="#3d7bd9" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return span;
+}
+
+const BRAND_COLORS = { Apple: '#3a3f4b', Samsung: '#1f4fd1', Xiaomi: '#f2711c', Motorola: '#6b3fd4', Google: '#1a9e5b', Huawei: '#d33a3a' };
+const PALETTE = ['#0f7b8a', '#b5428c', '#3f6bd9', '#8a6a12', '#2e8b57', '#a14a2b', '#5a54c4', '#c0392b'];
+
+export function brandColor(brand = '') {
+  if (BRAND_COLORS[brand]) return BRAND_COLORS[brand];
+  let n = 0;
+  for (const ch of brand) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
+  return PALETTE[n % PALETTE.length];
+}
+
+/** Círculo con la inicial de la marca, en su color. */
+export function avatar(brand) {
+  const el = h('span', { class: 'avatar', 'aria-hidden': 'true' }, (brand || '?').charAt(0).toUpperCase());
+  el.style.setProperty('--c', brandColor(brand));
+  return el;
+}
+
+/** Fila de un modelo: avatar de la marca, nombre, marca y flecha. */
+export function modelRow(m, onclick, extraClass = '') {
+  return h(
+    'button',
+    { class: `list-item${extraClass ? ` ${extraClass}` : ''}`, type: 'button', onclick },
+    avatar(m.brand),
+    h('div', { class: 'grow' }, h('div', { class: 'li-title' }, m.name), m.brand ? h('div', { class: 'li-sub' }, m.brand) : null),
+    h('span', { class: 'chev' }, icon('chevron')),
+  );
+}
 
 export function appBar({ title, subtitle, onBack, actions = [] }) {
   return h(
@@ -74,11 +116,11 @@ export function bigButton(text, onclick, { icon: ic, outline, danger, disabled, 
 }
 
 export function emptyState(text, detail) {
-  return h('div', { class: 'empty' }, icon('info', 44), h('div', { class: 'empty-t' }, text), detail ? h('div', { class: 'empty-d' }, detail) : null);
+  return h('div', { class: 'empty' }, h('span', { class: 'empty-ic' }, icon('search', 34)), h('div', { class: 'empty-t' }, text), detail ? h('div', { class: 'empty-d' }, detail) : null);
 }
 
 export function noteBox(note) {
-  return h('div', { class: 'note' }, `Nota: ${note}`);
+  return h('div', { class: 'note' }, icon('bulb', 20), h('span', null, `Nota: ${note}`));
 }
 
 /** Fila de botones grandes para elegir una opción. Devuelve {el, refresh}. */
