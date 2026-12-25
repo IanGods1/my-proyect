@@ -1,0 +1,6 @@
+js=open('audifonos.js').read().replace('</script','<\\/script')
+open('visor-audifonos-3d.html','w').write('''<!DOCTYPE html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Audífonos en 3D</title><style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;overflow:hidden;background:radial-gradient(circle at 50% 45%,#a9adb5,#7d8189);font:600 16px/1.2 system-ui,sans-serif;color:#15171b}#v canvas{display:block;touch-action:none}
+nav{position:fixed;top:max(14px,env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:8px;justify-content:center}button{font:inherit;color:inherit;border:0;border-radius:12px;padding:0 16px;min-height:48px;background:#ffffff59;cursor:pointer}button[aria-pressed=true]{background:#15171b;color:#fff}button:focus-visible{outline:3px solid #15171b;outline-offset:2px}
+#ab{position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#fff;padding:0 26px;white-space:nowrap}</style>
+<body><div id="v"></div><nav><button>Ewtto</button><button>1Hora estuche</button><button>1Hora diadema</button></nav><button id="ab">Cerrar estuche</button><script>window.VISOR=1</script><script>'''+js+'''</script></body></html>''')
