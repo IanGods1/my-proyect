@@ -1,8 +1,10 @@
 // node render.js            -> genera los MP4
+// TEMA=negro node render.js -> version con fondo negro
 // node render.js 1,5.2,34   -> guarda solo esos segundos como imagen (prueba)
 const {chromium}=require('playwright'),fs=require('fs'),os=require('os'),path=require('path'),{spawn,execFileSync:run}=require('child_process');
+const NEGRO=process.env.TEMA==='negro',SUF=NEGRO?'-negro':'';
 const FPS=30,DUR=40,N=FPS*DUR,K=4,D=__dirname,T=process.env.OUT||path.join(os.tmpdir(),'gorras-frames');fs.mkdirSync(T,{recursive:true});
-async function page(){const b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>{console.error(e);process.exit(1)});await p.goto('file://'+D+'/anuncio.html#render');await p.evaluate(()=>ready);return[b,p]}
+async function page(){const b=await chromium.launch({args:['--allow-file-access-from-files']}),p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>{console.error(e);process.exit(1)});await p.goto('file://'+D+'/anuncio.html#render'+SUF);await p.evaluate(()=>ready);return[b,p]}
 (async()=>{
  if(process.argv[2]){const[b,p]=await page();for(const t of process.argv[2].split(',')){await p.evaluate(t=>seek(t),+t);await p.screenshot({path:`${T}/t${t}.jpg`,type:'jpeg',quality:85})}return b.close()}
  await Promise.all([...Array(K).keys()].map(async k=>{const[b,p]=await page();const a=N*k/K,z=N*(k+1)/K;
@@ -11,5 +13,5 @@ async function page(){const b=await chromium.launch(),p=await b.newPage({viewpor
   f.stdin.end();await new Promise(r=>f.on('close',r));await b.close()}));
  fs.writeFileSync(T+'/l.txt',[...Array(K).keys()].map(k=>`file 'p${k}.mp4'`).join('\n'));
  const enc=(vf,o)=>run('ffmpeg',['-v','error','-y','-f','concat','-i',T+'/l.txt','-i',D+'/musica.m4a','-vf',vf,'-c:v','libx264','-profile:v','high','-level','4.1','-preset','fast','-crf','17','-maxrate','18M','-bufsize','24M','-g','60','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-c:a','copy','-t',String(DUR),'-movflags','+faststart',D+'/'+o]);
- enc('null','anuncio-gorras-vertical-1080x1920.mp4');enc('transpose=1','anuncio-gorras-girado-1920x1080.mp4');
+ enc('null','anuncio-gorras'+SUF+'-vertical-1080x1920.mp4');enc('transpose=1','anuncio-gorras'+SUF+'-girado-1920x1080.mp4');
 })();
