@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Anuncio de gorras</title>
+<style>
+@font-face{font-family:A;src:url(fonts/anton-latin-400-normal.woff2)}
+@font-face{font-family:B;font-weight:700;src:url(fonts/barlow-condensed-latin-700-normal.woff2)}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;background:#ffd60a}
+.s{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+.w{position:absolute;left:0;top:0;font:400 300px/1 A;white-space:nowrap;transform-origin:0 0}
+.d{position:absolute;left:0;right:0;text-align:center;font:700 100px/1.05 B}
+.band{top:1625px!important;height:295px;padding-top:62px}
+.cap{position:absolute;transform-origin:50% 50%}
+.cap img{position:absolute;inset:0;width:100%;height:100%}
+.sh{filter:brightness(0) blur(26px);opacity:.38;transform:translate(14px,46px)}
+.gl{position:absolute;inset:0;-webkit-mask-size:100% 100%;mix-blend-mode:screen}
+</style><body><script src="config.js"></script><script>
+const G=CFG.gorras,W=1080,H=1920,INK="#111",Y="#ffd60a",scenes=[];
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),out=x=>1-Math.pow(1-cl(x),4),io=x=>{x=cl(x);return x<.5?8*x**4:1-Math.pow(-2*x+2,4)/2};
+const back=x=>{x=cl(x);const c=1.5;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const el=(p,c,h)=>{const e=document.createElement('div');e.className=c;if(h!=null)e.textContent=h;p.appendChild(e);return e};
+function scene(a,b,bg){const e=el(document.body,'s');e.style.background=bg;const o={a,b,e,f:[]};scenes.push(o);return o}
+function word(p,t,x,y,w,h,col){ // fits text into the box; glyph caps only
+  const e=el(p,'w',t);e.style.color=col;const cv=document.createElement('canvas').getContext('2d');cv.font='300px A';
+  const m=cv.measureText(t),c2=cv.measureText('H'),fm=cv.measureText('H');
+  const acc=/[ÁÉÍÓÚ]/.test(t)?1.0:1, ch=c2.actualBoundingBoxAscent;
+  let sx=w/m.width,sy=h/ch; if(sy>sx*1.55)sy=sx*1.55; if(sx>sy*1.12)sx=sy*1.12;
+  const base=(300-(fm.fontBoundingBoxAscent+fm.fontBoundingBoxDescent))/2+fm.fontBoundingBoxAscent; // baseline in line box
+  const X=x+(w-m.width*sx)/2,B=y+h; // bottom aligned
+  e.put=(dx=0,dy=0,k=1)=>e.style.transform=`translate(${X+dx}px,${B-base*sy*k+dy}px) scale(${sx},${sy*k})`;e.put();e.h=ch*sy;return e}
+const ims={};
+function cap(p,c,cx,cy,bw,bh,shadow=true){const im=ims[c],s=Math.min(bw/im.naturalWidth,bh/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;
+  const e=el(p,'cap');Object.assign(e.style,{left:cx-w/2+'px',top:cy-h/2+'px',width:w+'px',height:h+'px'});
+  if(shadow){const q=new Image;q.src=im.src;q.className='sh';e.appendChild(q)}const q=new Image;q.src=im.src;e.appendChild(q);
+  const g=el(e,'gl');g.style.webkitMaskImage=`url(${im.src})`;
+  e.glint=u=>{g.style.display=u>0&&u<1?'':'none';const c=-40+u*180;g.style.background=`linear-gradient(115deg,transparent ${c-14}%,rgba(255,255,255,.42) ${c}%,transparent ${c+14}%)`};e.glint(0);
+  e.put=(x,y,s,r)=>e.style.transform=`translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;e.w=w;e.h=h;return e}
+function wipe(o,t,i){const k=(1-out(t/.34))*100,d=i%4;o.e.style.clipPath=['inset('+k+'% 0 0 0)','inset(0 0 0 '+k+'%)','inset(0 0 '+k+'% 0)','inset(0 '+k+'% 0 0)'][d]}
+function build(){
+  // 0-4 s: apertura
+  let o=scene(0,4.4,Y);{const e=o.e,a=word(e,'ESTRENA',60,130,960,330,INK),b=word(e,'GORRA',60,500,960,330,INK);
+    const c=cap(e,14,540,1190,980,920),d=el(e,'d',G.length+' modelos para escoger');d.style.top='1690px';
+    o.f.push(t=>{a.put(0,0,.55+.45*out((t+.25)/.5));b.put((1-out((t-.2)/.4))*1150);
+      const q=back((t-.5)/.45);c.style.visibility=t>=.5?'':'hidden';c.put(0,(1-q)*900,1+.025*(t-1),(1-q)*-22+1.2*Math.sin(t*1.6));c.glint((t-2)/.9);
+      d.style.transform=`translateY(${(1-out((t-2)/.4))*330}px)`})}
+  // 4-32 s: una gorra cada 2 s
+  G.forEach((g,i)=>{const o=scene(4+i*2,6.4+i*2,g.bg),e=o.e,w=word(e,g.n,60,120,960,350,g.ink),c=cap(e,g.c,540,1050,960,1060),d=el(e,'d',g.d);
+    d.style.color=['#2a5fe0','#d3222a'].includes(g.bg)?'#fff':INK;d.style.top='1687px';if(g.zoom){d.classList.add('band');d.style.background=g.bg}const s=i%2?1:-1;
+    o.f.push(t=>{wipe(o,t,i);w.put(0,0,.3+.7*back((t-.04)/.4));
+      const q=back((t-.08)/.5);let x=(1-q)*s*1000,y=0,k=1+.03*t,r=(1-q)*s*28+s*1.5*Math.sin(t*1.8);
+      if(g.zoom){const z=io((t-.95)/.32);k+=z*.5;x+=(.5-g.zoom[0])*c.w*k*z;y+=z*(455+c.h*k/2-1050)}
+      c.put(x,y,k,r);c.glint((t-.65)/.8);d.style.transform=`translateY(${(1-out((t-.25)/.35))*330}px)`})});
+  // 32-36 s: todas juntas
+  o=scene(32,36.4,'#fff');{const e=o.e,a=word(e,'¿CUÁL ES LA TUYA?',60,100,960,230,'#c4161c');const cs=G.map((g,i)=>{const r=Math.floor(i/3),n=r==4?2:3,cx=r==4?360+(i%3)*360:190+(i%3)*350;return cap(e,g.c,cx,520+r*298,310,272,false)});
+    const oo=o;o.f.push(t=>{wipe(oo,t,0);a.put(0,0,.3+.7*back(t/.4));cs.forEach((c,i)=>{const u=t-.25-i*.125/1.4,q=u<0?0:back(u/.35),b=1+.05*Math.max(0,1-((t*2)%1)*3)*(t>2?1:0);c.put(0,0,Math.max(.001,q*b),(1-q)*30);c.glint((t-2-(i%3)*.12)/.8)})})}
+  // 36-40 s: cierre
+  o=scene(36,40.1,Y);{const e=o.e,a=word(e,CFG.cierre[0],60,120,960,330,INK),b=word(e,CFG.cierre[1],60,490,960,330,INK);
+    const l=cap(e,2,255,1115,470,540),r=cap(e,13,825,1115,470,540),m=cap(e,12,540,1290,640,720);
+    const L=[CFG.negocio,CFG.contacto].filter(Boolean),T=L.length?L:[CFG.detalle];const ds=T.map((x,i)=>{const d=el(e,'d',x);d.style.top=(L.length==2?1680+i*104:1710)+'px';return d});
+    const oo=o;o.f.push(t=>{wipe(oo,t,2);const g=.35+.65*back(t/.4);a.put(0,0,g);b.put(0,0,g);
+      const q=back((t-.15)/.5),p=back((t-.5)/.5);m.put(0,(1-q)*1000,1+.02*t,Math.sin(t*1.6));l.put((1-p)*-800,0,1,-10+(1-p)*-30);r.put((1-p)*800,0,1,10+(1-p)*30);m.glint((t-1.2)/.9);
+      ds.forEach((d,i)=>d.style.transform=`translateY(${(1-out((t-.8-i*.15)/.4))*330}px)`)})}
+}
+window.seek=t=>{for(const o of scenes){const v=t>=o.a&&t<o.b;o.e.style.visibility=v?'visible':'hidden';o.e.style.display=v?'':'none';if(v)o.f.forEach(f=>f(t-o.a))}};
+window.ready=(async()=>{await Promise.all([document.fonts.load('300px A'),document.fonts.load('700 84px B')]);
+  await Promise.all(G.map(async g=>{const i=new Image;i.src=`gorras/c${String(g.c).padStart(2,'0')}.webp`;await i.decode();ims[g.c]=i}));build();seek(0);
+  if(!/render/.test(location.hash)){const s=performance.now(),f=()=>{seek((performance.now()-s)/1000%40);requestAnimationFrame(f)};f()}
+  else{await Promise.all([...document.images].map(i=>i.decode()))}})();
+</script></body></html>
