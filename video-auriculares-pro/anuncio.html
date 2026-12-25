@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Auriculares pro</title><style>
+@font-face{font-family:P;font-weight:700;src:url(fonts/poppins-latin-700-normal.woff2)}@font-face{font-family:P;font-weight:800;src:url(fonts/poppins-latin-800-normal.woff2)}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;background:#000;color:#fff;font-family:P;position:relative}canvas{position:absolute;inset:0}
+.t{position:absolute;left:0;right:0;text-align:center;letter-spacing:-.035em;white-space:nowrap;opacity:0}.t span{display:block}
+.n{top:84px;font:800 292px/1.1 P}.s{top:1550px;font:800 128px/1.04 P}.s small{display:block;font:700 72px/1.3 P;letter-spacing:-.02em;color:#c9ccd4}
+#mk{position:absolute;top:1490px;left:0;right:0}#mk b{display:block;text-align:center;font:800 124px/1.06 P;letter-spacing:-.035em;opacity:0}
+#n{position:absolute;inset:0;background:#000}#fl{position:absolute;inset:0;background:#fff;mix-blend-mode:screen}
+</style><body><canvas id="f" width="1080" height="1920"></canvas>
+<div class="t n">Ewtto</div><div class="t n">1Hora</div><div class="t n">1Hora</div>
+<canvas id="p" width="1080" height="1920"></canvas><canvas id="d" width="1080" height="1920"></canvas>
+<div class="t" id="a" style="top:1440px;font:800 184px/1 P"><span>Siente</span><span>la música</span></div>
+<div class="t s">Sin cables<small>Con estuche de carga</small></div><div class="t s">Compactos<small>Caben en tu bolsillo</small></div><div class="t s">Acolchados<small>Diadema ajustable</small></div>
+<div class="t" id="z" style="top:110px;font:800 180px/1.02 P"><span style="font:700 100px/1.2 P;color:#c9ccd4">Escoge</span><span>los tuyos</span></div>
+<div id="mk"><b style="color:#ff6a2b">Ewtto</b><b style="color:#7cc8ff">1Hora</b><b style="color:#ff3b30">Kimiso</b></div><div id="fl"></div><div id="n"></div>
+<script src="espectro.js"></script><script>
+const $=q=>document.querySelector(q),A=q=>[...document.querySelectorAll(q)],N=A('.n'),Z=A('.s'),B=A('#mk b'),cl=x=>Math.min(1,Math.max(0,x)),out=x=>1-(1-cl(x))**4,bk=x=>{x=cl(x);return 1+2.4*(x-1)**3+1.4*(x-1)**2},mix=(a,b,k)=>a+(b-a)*k,F=$('#f').getContext('2d'),G=$('#d').getContext('2d');
+const C=[[122,77,255],[255,90,31],[47,164,255],[140,84,255],[190,200,225]],cor=[2,5,8,10.5];let sem=7;const rn=()=>(sem=(sem*16807)%2147483647)/2147483647,PO=[...Array(70)].map(()=>[rn(),rn(),rn(),rn()]);
+const po=(e,a,z,t,d,s=.2)=>{const q=bk((t-a)/.36),o=cl((t-z)/.13);e.style.opacity=cl((t-a)/.09)*(1-o);e.style.transform=`translateY(${(1-q)*d}px) scale(${1+(1-q)*s+o*.08})`};
+window.seek=t=>{const h=(1-escena(t))*1920,E=ESP[Math.min(ESP.length-1,Math.max(0,Math.round(t*30)))],bj=(E[2]+E[4]+E[6]+E[8])/4,k=cor.filter(v=>t>=v).length,u=t-(k?cor[k-1]:0),w=k?out(u/.3):1,c=C[k].map((v,i)=>mix(C[Math.max(0,k-1)][i],v,w)),K=a=>`rgba(${c.map(Math.round)},${a})`,on=k?1:cl(t/1.2);
+ F.clearRect(0,0,1080,1920);let g=F.createRadialGradient(540,h-420,30,540,h-420,860);g.addColorStop(0,K((.42+.2*bj)*on));g.addColorStop(.4,K(.14*on));g.addColorStop(1,K(0));F.fillStyle=g;F.fillRect(0,0,1080,1920);
+ // haces de luz
+ F.globalCompositeOperation='lighter';for(const[x,a]of[[120,.30],[960,-.30],[-60,.55],[1140,-.55]]){F.save();F.translate(x,-60);F.rotate(-a+Math.sin(t*.9+x)*.07);g=F.createLinearGradient(0,0,0,1700);g.addColorStop(0,K(.26*on));g.addColorStop(1,K(0));F.fillStyle=g;F.beginPath();F.moveTo(-14,0);F.lineTo(14,0);F.lineTo(190,1700);F.lineTo(-190,1700);F.fill();F.restore()}F.globalCompositeOperation='source-over';
+ // ecualizador en el horizonte, con reflejo
+ for(let i=0;i<54;i++){const d=Math.abs(i-26.5)/26.5,b=E[Math.min(47,Math.floor(d*40))],l=14+b*mix(330,120,d)*on,x=540+(i-26.5)*20.4;g=F.createLinearGradient(0,h-l,0,h);g.addColorStop(0,K(.85*on*(1-d*.45)));g.addColorStop(1,K(.16*on));F.fillStyle=g;F.beginPath();F.roundRect(x-6,h-l-26,12,l,6);F.fill();F.fillStyle=K(.07*on);F.fillRect(x-6,h-16,12,l*.45)}
+ g=F.createLinearGradient(0,0,1080,0);g.addColorStop(0,K(0));g.addColorStop(.5,K(.9*on));g.addColorStop(1,K(0));F.fillStyle=g;F.fillRect(0,h-22,1080,3);
+ // ondas de sonido al entrar
+ for(const v of[...cor,2.85,5.85])for(const d of[0,.12]){const q=(t-v-d)/.75;if(q>0&&q<1){F.lineWidth=20*(1-q)+1;F.strokeStyle=K(.7*(1-q));F.beginPath();F.arc(540,h-430,150+out(q)*640,0,7);F.stroke()}}
+ G.clearRect(0,0,1080,1920);G.globalCompositeOperation='lighter';for(const[a,b,s,f]of PO){const x=(a*1200+t*(20+60*s)+Math.sin(t+f*9)*20)%1200-60,y=((b*2000-t*(30+90*s))%2000+2000)%2000-40,r=2+s*s*9;g=G.createRadialGradient(x,y,0,x,y,r*2);g.addColorStop(0,K((.10+.28*(1-s))*on));g.addColorStop(1,K(0));G.fillStyle=g;G.fillRect(x-r*2,y-r*2,r*4,r*4)}
+ po($('#a'),.5,1.72,t,120);[[2,5],[5,8],[8,10.5]].forEach(([a,b],i)=>{po(N[i],a+.1,b-.14,t,60,.5);po(Z[i],a+.75,b-.16,t,90);N[i].style.color=['#ff6a2b','#7cc8ff','#b79bff'][i]});po($('#z'),10.62,99,t,-90);B.forEach((e,i)=>po(e,11.5+i*.25,99,t,70));
+ $('#fl').style.opacity=Math.max(0,...cor.map(v=>t>=v?.42*Math.exp(-(t-v)*16):0));$('#n').style.opacity=Math.max(1-cl((t+.05)/.25),cl((t-13.72)/.26))};
+window.ready=(async()=>{await Promise.all([700,800].map(w=>document.fonts.load(w+' 50px P')));await new Promise(r=>{const s=document.createElement('script');s.src='escena.js';s.onload=r;document.body.append(s)});seek(0);await new Promise(r=>setTimeout(r,500))})();
+</script></body></html>
