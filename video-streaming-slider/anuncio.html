@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>GuatemalaPlay: slider</title><style>
+@font-face{font-family:P;font-weight:500;src:url(fonts/poppins-latin-500-normal.woff2)}@font-face{font-family:P;font-weight:700;src:url(fonts/poppins-latin-700-normal.woff2)}@font-face{font-family:P;font-weight:800;src:url(fonts/poppins-latin-800-normal.woff2)}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;background:#050b1d;font-family:P;color:#fff}
+#bg{position:absolute;inset:0}#logo{position:absolute;top:216px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:18px}
+.ave{position:relative;flex:none;width:92px;height:92px}.ave img{position:absolute;inset:0;width:100%;height:100%}
+.sl{position:absolute;top:342px;left:64px;width:952px;height:1190px;border-radius:60px;box-shadow:0 40px 90px #0007;will-change:transform}
+.in{position:absolute;inset:0;border-radius:60px;overflow:hidden}
+.sl canvas,.pp{position:absolute}.a{position:absolute;white-space:nowrap}
+.n{left:62px;top:52px;font:800 150px/1 P;letter-spacing:-.035em}.t{left:66px;top:212px;font:500 50px/1.2 P}
+.p{left:54px;bottom:34px;font:800 262px/1 P;letter-spacing:-.055em}.de{left:66px;bottom:290px;font:700 48px/1 P}
+.r{right:62px;bottom:62px;text-align:right;font:700 48px/1.2 P}.r b{display:block;font:800 136px/1.05 P;letter-spacing:-.03em}
+#dots{position:absolute;top:1578px;left:0;right:0;display:flex;justify-content:center;gap:16px}#dots i{height:14px;border-radius:7px;background:#ffffff40;overflow:hidden;display:block}#dots i b{display:block;height:100%;background:#fff;border-radius:7px}
+#web{position:absolute;top:1622px;left:0;right:0;text-align:center;font:500 40px/1.2 P;color:#cfdcf7}
+table{position:absolute;left:52px;top:250px;width:848px;border-collapse:collapse;color:#0a1733}td,th{padding:0;text-align:right}th{font:700 40px/1 P;color:#51617f;height:74px;vertical-align:top}td{height:158px;border-top:3px solid #dfe5f0;font:800 74px/1 P;letter-spacing:-.03em}td:first-child{text-align:left;font:700 58px/1 P}td i{display:inline-block;width:26px;height:74px;border-radius:9px;margin-right:26px;vertical-align:middle}
+</style><body><div id="bg"></div><div id="logo"><div class="ave"><img src="img/ave-cuerpo.png"><img src="img/ave-cresta.png"></div><img src="img/logo-texto.png" height="70"></div><div id="st"></div><div id="dots"></div><div id="web"></div>
+<script src="config.js"></script><script>
+const V=CFG.servicios,$=q=>document.querySelector(q),st=$('#st'),PASO=988;$('#web').textContent=CFG.web;
+const cl=x=>Math.min(1,Math.max(0,x)),out=x=>1-Math.pow(1-cl(x),4),io=x=>{x=cl(x);return x<.5?16*x**5:1-Math.pow(-2*x+2,5)/2};
+const S=[];const add=(ini,a,b,html)=>{const e=document.createElement('div');e.className='sl';e.innerHTML=`<div class="in" style="background:linear-gradient(160deg,${a},${b})"></div>`+html;st.appendChild(e);S.push({ini,a,b,e,q:c=>[...e.querySelectorAll(c)]});return S[S.length-1]};
+const cv=(o,x,y,w)=>`<canvas width="860" height="860" data-o="${o}" style="left:${x}px;top:${y}px;width:${w}px"></canvas>`;
+add(0,'#2467ff','#0c2a86',`<div class="a k" style="left:62px;top:62px;font:800 106px/1.08 P;letter-spacing:-.035em">Todo su<br>entretenimiento</div>`+cv('claqueta',10,330,500)+cv('balon',470,350,440)+cv('carrete',40,690,440)+cv('palomitas',450,660,500)+`<div class="a k" style="left:66px;bottom:44px;font:700 58px/1.2 P">en un solo lugar</div>`);
+V.forEach(v=>add(v.ini,v.a,v.b,`<div class="a n k" style="font-size:${v.n.length>9?134:150}px">${v.n}</div><div class="a t k">${v.t}</div>`+cv(v.o,v.o=='palomitas'?225:136,250,680)+`<div class="a de k">${v.de?'1 mes desde':'1 mes'}</div><div class="a p k">${v.p}</div>`+(v.m3?`<div class="a r k">3 meses<b>${v.m3}</b></div>`:`<div class="a r k" style="bottom:96px">Solo para<br>usted</div>`)));
+add(CFG.planes,'#ffffff','#eaf0fb',`<div class="a k" style="left:52px;top:62px;font:800 124px/1 P;letter-spacing:-.035em;color:#0a1733">Elija su plan</div><table><tr class="k"><th></th><th>1 mes</th><th>3 meses</th></tr>${V.map(v=>`<tr class="k"><td><i style="background:${v.a}"></i>${v.n}</td><td>${v.p}</td><td>${v.m3||'<span style="color:#9aa7bf">–</span>'}</td></tr>`).join('')}</table><div class="a k" style="left:52px;right:52px;bottom:52px;background:#0c2a86;color:#fff;border-radius:34px;text-align:center;padding:30px 0;font:700 47px/1.3 P">Pague y reciba por WhatsApp</div>`);
+add(CFG.cierre,'#2467ff','#0c2a86',`<div class="pp k" style="left:301px;top:90px;width:350px;height:350px"><div class="ave" style="width:350px;height:350px"><img src="img/ave-cuerpo.png"><img src="img/ave-cresta.png"></div></div><img class="pp k" src="img/logo-texto.png" style="left:176px;top:478px;width:600px"><div class="a k" style="left:0;right:0;text-align:center;top:690px;font:800 116px/1 P;letter-spacing:-.035em">Escríbanos hoy</div><div class="a k" style="left:0;right:0;text-align:center;top:852px"><span id="bt" style="display:inline-block;background:#25d366;color:#03230f;border-radius:70px;padding:32px 54px;font:700 58px/1.3 P">Responda a este estado</span></div><div class="a k" style="left:0;right:0;text-align:center;bottom:58px;font:500 22px/1.3 P;color:#dbe6ff">${CFG.legal}</div>`);
+$('#dots').innerHTML=S.map(()=>'<i><b></b></i>').join('');const D=[...document.querySelectorAll('#dots i')];
+const mix=(a,b,k)=>`color-mix(in srgb,${b} ${k*100}%,${a})`;
+window.seek=t=>{
+ let pos=0;for(let i=1;i<S.length;i++)pos+=io((t-S[i].ini+.32)/.72);
+ const f=Math.min(S.length-2,Math.floor(pos)),fr=pos-f,col=i=>i==5?'#4b6fc4':S[i].b;
+ $('#bg').style.background=`radial-gradient(1100px 1000px at 540px 930px,${mix(col(f),col(f+1),fr)},transparent 78%),#050b1d`;
+ S.forEach((s,i)=>{const d=i-pos,vis=Math.abs(d)<1.12;s.e.style.display=vis?'':'none';if(!vis)return;
+  s.e.style.transform=`translateX(${d*PASO}px) scale(${1-.07*Math.min(1,Math.abs(d))}) rotateY(0)`;
+  const lt=t-s.ini,ent=i?lt+.12:lt+.6;
+  s.q('.k').forEach((e,j)=>{const q=i?out((ent-j*.09)/.55):1;e.style.opacity=i?cl(q*1.4):1;e.style.transform=`translateY(${(1-q)*46}px)`});
+  s.q('canvas').forEach((c,j)=>{const act=Math.abs(d)<.97;if(!act&&s.ok)return;s.ok=act||s.ok;const q=i?out((lt+.2)/.8):out((lt+.55-j*.06)/.8);
+   dibuja(c.dataset.o,Math.max(0,lt+(i?0:1.9+j*.4)),c);c.style.transform=`translate(${d*330}px,${(1-q)*60+Math.sin(t*2+j*1.4)*7}px) scale(${(.8+.2*q)*(1+(i?.018*Math.max(0,lt):0))})`;c.style.filter='drop-shadow(0 38px 30px rgba(0,0,0,.34))'})});
+ D.forEach((e,i)=>{const k=cl(1-Math.abs(i-pos)),fin=S[i+1]?S[i+1].ini:CFG.dur;e.style.width=14+k*92+'px';e.firstChild.style.width=(k>0?cl((t-S[i].ini)/(fin-S[i].ini)):0)*100+'%'});
+ const lc=t-CFG.cierre;$('#bt').style.transform=`scale(${1+(lc>1?.03*Math.max(0,Math.sin((lc-1)*Math.PI*2)):0)})`;
+};
+window.ready=(async()=>{await Promise.all([500,700,800].map(w=>document.fonts.load(w+' 50px P')));await new Promise(r=>{const s=document.createElement('script');s.src='objetos3d.js';s.onload=r;document.body.append(s)});await Promise.all([...document.images].map(i=>i.decode()));seek(0);
+ if(!/render/.test(location.hash)){const z=performance.now(),f=()=>{seek((performance.now()-z)/1000%CFG.dur);requestAnimationFrame(f)};f()}})();
+</script></body></html>
