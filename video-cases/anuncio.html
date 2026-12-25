@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Protectores para teléfono</title><style>
+@font-face{font-family:P;font-weight:500;src:url(fonts/poppins-latin-500-normal.woff2)}@font-face{font-family:P;font-weight:700;src:url(fonts/poppins-latin-700-normal.woff2)}@font-face{font-family:P;font-weight:800;src:url(fonts/poppins-latin-800-normal.woff2)}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;background:#000;color:#fff;font-family:P;position:relative}
+#luz{position:absolute;inset:0;background:radial-gradient(620px 720px at 50% 50%,#34363d 0,#17181c 45%,transparent 72%)}
+#piso{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#ffffff55,transparent)}
+#esc{position:absolute;inset:0;perspective:2200px;perspective-origin:50% 45%}
+.c{position:absolute;left:540px;top:0;width:0;height:0;transform-style:preserve-3d}.c>div{position:absolute;width:510px;height:980px;left:-255px;top:-490px;background-size:100% 100%}
+.c .r{top:478px;transform:scaleY(-1);-webkit-mask:linear-gradient(0deg,#0006,transparent 34%);opacity:.55}
+.c .b{overflow:hidden}.c .b i{position:absolute;inset:-10% -60%;background:linear-gradient(105deg,transparent 44%,#ffffff70 50%,transparent 56%)}
+h1,h2,.w{position:absolute;left:0;right:0;text-align:center;letter-spacing:-.025em}
+h1{top:105px;font:800 178px/1 P}h1 span,h2 span{display:block}h1 .s{font:700 106px/1.2 P;letter-spacing:-.02em;color:#c9ccd4}
+h2{top:130px;font:800 158px/1.02 P}h2 .s{font:700 96px/1.2 P;color:#c9ccd4}
+.w{font:800 146px/1 P}.w b{font-weight:800;display:inline-block}
+.oro{background:linear-gradient(100deg,#d9b765,#fff3c9 45%,#d3ac55);-webkit-background-clip:text;color:transparent;padding:.08em .06em}
+#n{position:absolute;inset:0;background:#000;pointer-events:none}
+</style><body><div id="luz"></div><div id="piso"></div><div id="esc"></div>
+<h1><span class="s">¿Estás buscando</span><span>protector</span><span class="s">para tu teléfono?</span></h1>
+<h2><span class="s">Nosotros</span><span>lo tenemos</span></h2>
+<div class="w" style="top:1290px"><b class="oro">Precios</b></div><div class="w" style="top:1450px"><b class="oro">Estilos</b></div><div class="w" style="top:1610px"><b class="oro">Protección</b></div><div id="n"></div>
+<script>
+const $=q=>document.querySelector(q),A=[...document.querySelectorAll('.w b')],cl=x=>Math.min(1,Math.max(0,x)),io=x=>{x=cl(x);return x<.5?8*x**4:1-(-2*x+2)**4/2},out=x=>1-(1-cl(x))**4,back=x=>{x=cl(x);return 1+2.4*(x-1)**3+1.4*(x-1)**2},mix=(a,b,k)=>a+(b-a)*k;
+const C=['negro','claro','rosa','brillo'],TW=[2.95,3.4,3.85],
+F=[[-392,765,-200,22,.66],[392,765,-200,-22,.66],[-163,800,40,9,.64],[163,800,40,-9,.64]]; // x,y,z,giro,escala al final
+const O=C.map(n=>{const c=document.createElement('div');c.className='c';let h='';for(let i=9;i>0;i--)h+=`<div style="background-image:url(cases/${n}.webp);transform:translateZ(${-i*3.2}px);filter:brightness(${i==9?.5:.32})"></div>`;
+ c.innerHTML=`<div class="r" style="background-image:url(cases/${n}.webp)"></div>`+(n=='negro'||n=='brillo'?h:h.split('</div>').filter((_,i)=>i%4==0).join('</div>')+'</div>')+`<div class="b" style="background-image:url(cases/${n}.webp);-webkit-mask:url(cases/${n}.webp) 0 0/100% 100%;filter:brightness(${n=='negro'?1.22:1.12}) contrast(1.06)"><i></i></div>`;$('#esc').append(c);return c});
+window.seek=t=>{
+ const p=io((t-.36)/.42)+io((t-.88)/.42)+io((t-1.4)/.42),k=io((t-2.05)/.7);
+ O.forEach((c,i)=>{const d=i-p,e=Math.min(1,Math.abs(d)),f=F[i],s=Math.sin(t*1.5+i);
+  const x=mix(Math.sign(d)*(Math.abs(d)**.8)*560,f[0],k),y=mix(1165,f[1],k)-60*Math.sin(k*Math.PI),z=mix(-e*420,f[2],k),r=mix(-d*52+(t-1)*-7,f[3]+s*4,k),o=mix(cl(1.75-Math.abs(d)),1,k);
+  c.style.transform=`translate3d(${x}px,${y}px,${z}px) rotateY(${r}deg) scale(${mix(1.12,f[4],k)})`;c.style.opacity=o;c.style.zIndex=Math.round(100+z/10);
+  const h=TW.reduce((a,w)=>t>w&&t<w+.75?(t-w)/.75:a,-1),q=k<.5?cl((t-i*.54+.15)/.7):h;c.querySelector('i').style.transform=`translateX(${-75+150*(q<0?0:q)}%)`;c.querySelector('i').style.opacity=q<=0||q>=1?0:1});
+ $('#luz').style.transform=`translateY(${mix(180,-250,k)}px) scale(${mix(1,1.25,k)})`;$('#piso').style.top=mix(1716,1120,k)+'px';$('#piso').style.opacity=mix(1,0,k);
+ const u=io((t-1.9)/.4);$('h1').style.opacity=1-u;$('h1').style.transform=`translateY(${-u*130}px)`;
+ const v=back((t-2.2)/.5);$('h2').style.opacity=cl((t-2.2)/.2);$('h2').style.transform=`translateY(${(1-v)*110}px)`;
+ A.forEach((a,i)=>{const q=back((t-TW[i])/.4);a.style.opacity=cl((t-TW[i])/.12);a.style.transform=`scale(${1.7-.7*q})`});
+ $('#n').style.opacity=Math.max(1-cl((t+.12)/.3),cl((t-5.72)/.26))};
+window.ready=(async()=>{await Promise.all([700,800].map(w=>document.fonts.load(w+' 50px P')));await Promise.all(C.map(n=>{const i=new Image;i.src=`cases/${n}.webp`;return i.decode()}));seek(0);if(!/render/.test(location.hash)){const z=performance.now(),f=()=>{seek((performance.now()-z)/1000%6);requestAnimationFrame(f)};f()}})()
+</script></body></html>
