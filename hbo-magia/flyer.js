@@ -1,0 +1,2 @@
+// node flyer.js -> flyer-hbo-harry-potter.jpg (2160x3840)
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--allow-file-access-from-files']}),p=await b.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:2});p.on('pageerror',e=>{console.error(e);process.exit(1)});await p.goto('file://'+__dirname+'/flyer.html');await p.evaluate(()=>ready);await p.screenshot({path:__dirname+'/flyer-hbo-harry-potter.jpg',type:'jpeg',quality:93});await b.close()})()
