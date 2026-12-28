@@ -1,0 +1,2 @@
+// node flyer.js -> flyer-protector-camaras.jpg (2160x3840)
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files']}),p=await b.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:2});await p.goto('file://'+__dirname+'/anuncio.html#flyer');await p.evaluate(()=>ready);await p.screenshot({path:__dirname+'/flyer-protector-camaras.jpg',type:'jpeg',quality:93});await b.close()})()
