@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Protector de cámaras: video</title><style>
+@font-face{font-family:P;font-weight:800;src:url(fonts/poppins-latin-800-normal.woff2)}@font-face{font-family:P;font-weight:700;src:url(fonts/poppins-latin-700-normal.woff2)}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;background:#000;color:#fff;font-family:P;position:relative;letter-spacing:-.035em}#v{position:absolute;inset:0;width:1080px;height:1920px}
+#e{position:absolute;left:0;top:0;width:2000px;height:2700px;transform-origin:0 0;background:url(img/foto.jpg)}#b{position:absolute;inset:0;-webkit-mask:url(img/mascara.png);mix-blend-mode:screen}
+#s{position:absolute;inset:0;background:linear-gradient(180deg,#16061200 54%,#160612c8 76%,#160612f2)}
+.t{position:absolute;left:0;right:0;text-align:center;white-space:nowrap;line-height:1.06;opacity:0}.d{color:#35152c}
+#c b{display:inline-block;font:700 58px/1 P;letter-spacing:-.02em;color:#fff;background:linear-gradient(120deg,#5a2348,#35152c);border-radius:80px;padding:36px 64px}#n{position:absolute;inset:0;background:#000}#w{position:absolute;inset:0;background:#fff}
+</style><body><img id="v"><div id="s"></div><div id="e"><div id="b"></div></div>
+<div class="t" data-a=".25" data-z="1.75" style="top:1420px;font:800 124px/1.06 P">¿Ya proteges</div><div class="t" data-a=".45" data-z="1.75" style="top:1562px;font:800 142px/1.06 P;color:#f3b9dd">tus cámaras?</div>
+<div class="t" data-a="3.05" data-z="4.88" style="top:1430px;font:800 140px/1.06 P">Un vidrio</div><div class="t" data-a="3.3" data-z="4.88" style="top:1584px;font:800 116px/1.06 P;color:#f3b9dd">para cada lente</div>
+<div class="t d" data-a="5.15" style="top:1236px;font:700 84px/1.06 P">Protector de cámaras</div><div class="t" data-a="5.35" style="top:1332px;font:800 107px/1.06 P;color:#7a2d5f">iPhone 18 Pro Max</div>
+<div class="t d" data-a="5.75" style="top:1486px;font:700 54px/1.06 P;letter-spacing:-.02em">Se ve como parte de tu iPhone</div><div class="t" data-a="6.1" id="c" style="top:1610px"><b>Pregunta por el tuyo</b></div><div id="w"></div><div id="n"></div><script>
+const $=q=>document.querySelector(q),X=[...document.querySelectorAll('.t')],cl=x=>Math.min(1,Math.max(0,x)),io=x=>{x=cl(x);return x*x*(3-2*x)},out=x=>1-(1-cl(x))**4,mix=(a,b,k)=>a+(b-a)*k,DIR=decodeURIComponent(location.hash.slice(1));
+window.seek=async t=>{const r=t>=5;$('#e').style.display=r?'':'none';$('#v').style.display=$('#s').style.display=r?'none':'';
+ if(!r){const f=Math.min(119,Math.round(t*24));const u='file://'+DIR+'/c'+String(f).padStart(3,'0')+'.png';if($('#v').src!=u){$('#v').src=u;await $('#v').decode()}}
+ else{const u=t-5,k=out(u/1.1),w=mix(1080,1500,k)-u*5,z=1080/w,l=mix(-.1,1.3,io((u-.6)/1.6))*100;$('#e').style.transform=`translate(540px,960px) rotate(${mix(-3,0,k)}deg) scale(${z}) translate(${-mix(860,980,k)}px,${-mix(1080,1333,k)}px)`;$('#b').style.background=`linear-gradient(118deg,transparent ${l-9}%,rgba(255,190,235,.1) ${l-5}%,rgba(255,225,246,.5) ${l}%,rgba(255,190,235,.1) ${l+5}%,transparent ${l+9}%) 0 0/2000px 1760px no-repeat`}
+ X.forEach(e=>{const a=+e.dataset.a,o=e.dataset.z?cl((t-e.dataset.z)/.12):0,k=out((t-a)/.45),q=e.id=='c'&&t>6.6?1+.02*Math.abs(Math.sin(t*Math.PI*2)):1;e.style.opacity=cl((t-a)/.12)*(1-o);e.style.transform=`translateY(${(1-k)*80}px) scale(${q})`});
+ $('#w').style.opacity=t>=5?.75*Math.exp(-(t-5)*13):0;$('#n').style.opacity=Math.max(1-cl((t+.03)/.25),cl((t-7.72)/.24))};
+window.ready=(async()=>{await Promise.all([800,700].map(w=>document.fonts.load(w+' 50px P')));await Promise.all(['img/foto.jpg','img/mascara.png'].map(u=>{const i=new Image;i.src=u;return i.decode()}));await seek(0);await new Promise(r=>setTimeout(r,300))})();
+</script></body></html>
