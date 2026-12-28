@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Bicicletas Guastaccesorio</title><style>
+@font-face{font-family:P;font-weight:800;src:url(fonts/poppins-latin-800-normal.woff2)}@font-face{font-family:P;font-weight:700;src:url(fonts/poppins-latin-700-normal.woff2)}@font-face{font-family:M;font-weight:800;src:url(fonts/manrope-latin-800-normal.woff2)}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;font-family:P;position:relative;letter-spacing:-.04em;color:#0d1b4c}
+.s{position:absolute;inset:0;overflow:hidden;clip-path:circle(0)}.s>*{position:absolute}.s canvas{left:0;top:0}
+.t{left:0;right:0;text-align:center;white-space:nowrap;line-height:1.02;font-weight:800}.b{width:1200px;height:1200px;transform-origin:50% 95%}
+.r{width:0;height:0}.r svg{position:absolute;overflow:visible}.r b{position:absolute;transform:translate(-50%,-50%);font:800 150px/1 P;color:#fff;-webkit-text-stroke:0}
+.c b{display:inline-block;background:#0d1b4c;color:#fff;font:800 62px/1 P;border-radius:60px;padding:26px 40px;margin:0 10px;letter-spacing:-.02em}
+#g svg{width:116px;height:116px;vertical-align:middle;margin-right:28px}#g span{font:800 68px/1 M;letter-spacing:.1em;color:#0d0f12;vertical-align:middle}#n{position:absolute;inset:0;background:#ffc91f}
+</style><body>
+<div class="s" id="s1"><canvas width="1080" height="1920"></canvas><div class="t" data-a=".12" style="top:190px;font-size:150px">¿Listos</div><div class="t" data-a=".3" style="top:340px;font-size:164px;color:#1424c9">para rodar?</div><img class="b" src="img/azul.png"></div>
+<div class="s" id="s2"><canvas width="1080" height="1920"></canvas><div class="t" data-a="1.55" style="top:120px;font-size:150px;color:#fff">Para niñas</div><div class="t" data-a="2.05" style="top:1660px;font-size:150px;color:#fff">y para niños</div><img class="b" src="img/rosada.png"><img class="b" src="img/roja.png"></div>
+<div class="s" id="s3"><canvas width="1080" height="1920"></canvas><div class="t" data-a="3" style="top:150px;font-size:118px;color:#fff">Elige su tamaño</div></div>
+<div class="s" id="s4"><canvas width="1080" height="1920"></canvas><div class="t" data-a="5.05" style="top:120px;font-size:170px">Bicicletas</div><div class="t" data-a="5.2" style="top:304px;font-size:92px;color:#e0218a">para niños y niñas</div><img class="b" src="img/rosada.png"><img class="b" src="img/roja.png"><img class="b" src="img/azul.png">
+<div class="t c" data-a="5.8" style="top:1424px"><b>Rin 12</b><b>Rin 16</b><b>Rin 20</b></div><div class="t" data-a="6.1" style="top:1576px;font-size:74px;font-weight:700">Ven por la tuya</div><div class="t" data-a="6.3" id="g" style="top:1710px"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#0d0f12"/><path d="M18 5 9 18h6l-1 9 9-13h-6z" fill="#c6f432"/></svg><span>GUASTACCESORIO</span></div></div>
+<div id="n"></div><script>
+const $=q=>document.querySelector(q),cl=x=>Math.min(1,Math.max(0,x)),out=x=>1-(1-cl(x))**4,el=x=>{x=cl(x);return x==1?1:1-Math.cos(x*Math.PI*3)*Math.exp(-x*5.5)},mix=(a,b,k)=>a+(b-a)*k,IN=[0,1.5,3,5],X=[...document.querySelectorAll('.t')];
+const BG=[['#ffc91f','#ffd84d'],['#19b8e6','#3cc8f0'],['#7a3cf0','#8b52f7'],['#ffd23a','#ffe06b']],CO=['#fff','#ff4fa3','#1424c9','#2fd07a','#ff7a1a'];
+// ruedas dibujadas: solo indican el tamaño del rin
+const W=[[12,170,540,560,'#2fd0ff',3],[16,225,540,985,'#ff4fa3',3.5],[20,285,540,1530,'#c6f432',4]].map(([n,R,x,y,c,a])=>{const d=document.createElement('div');d.className='r';let q='';for(let i=0;i<18;i++)q+=`<line x1="0" y1="0" x2="${R*.8*Math.cos(i*Math.PI/9)}" y2="${R*.8*Math.sin(i*Math.PI/9)}" stroke="#fff" stroke-opacity=".75" stroke-width="5"/>`;
+ let k='';for(let i=0;i<44;i++){const g=i*Math.PI/22;k+=`<line x1="${R*.98*Math.cos(g)}" y1="${R*.98*Math.sin(g)}" x2="${R*1.05*Math.cos(g)}" y2="${R*1.05*Math.sin(g)}" stroke="#17142b" stroke-width="${R*.07}"/>`}
+ d.innerHTML=`<svg><g class="q">${k}<circle r="${R*.92}" fill="none" stroke="#17142b" stroke-width="${R*.17}"/><circle r="${R*.79}" fill="none" stroke="${c}" stroke-width="${R*.09}"/>${q}</g><circle r="${R*.52}" fill="#17142b"/></svg><b style="font-size:${R*.56}px;color:${c}">${n}</b><b style="font-size:${R*.2}px;top:${-R*.34}px">RIN</b>`;$('#s3').append(d);return{d,x,y,a,R}});
+function fondo(i,t){const c=$('#s'+(i+1)+' canvas').getContext('2d'),u=t-IN[i];c.fillStyle=BG[i][0];c.fillRect(0,0,1080,1920);c.save();c.translate(540,i==3?900:i==2?985:1000);c.rotate(t*.18);c.fillStyle=BG[i][1];for(let k=0;k<14;k++){c.beginPath();c.moveTo(0,0);c.arc(0,0,1700,k*Math.PI/7,k*Math.PI/7+Math.PI/14);c.fill()}c.restore();
+ if(i==0){c.strokeStyle='#fff';c.lineCap='round';for(let k=0;k<9;k++){const w=160+(k*97)%200,x=1300-((u*2600+k*337)%1700);c.lineWidth=12;c.globalAlpha=.85;c.beginPath();c.moveTo(x,760+k*95);c.lineTo(x+w,760+k*95);c.stroke()}c.globalAlpha=1}
+ if(i==3)for(let k=0;k<60;k++){const h=(k*.618)%1,v=520+((k*271)%500),x=540+(h-.5)*2*v*out(u/.9),y=900-(400+(k*173)%700)*out(u/.6)+u*u*(70+(k*31)%60)*2.2;c.save();c.translate(x,y);c.rotate(k+u*(3+k%4));c.fillStyle=CO[k%5];c.fillRect(-13,-8*Math.cos(u*6+k),26,16*Math.cos(u*6+k));c.restore()}}
+const B=(e,x,y,s,r,o=1)=>{e.style.transform=`translate(${x-600}px,${y-1140}px) rotate(${r}deg) scale(${s})`;e.style.opacity=o};
+window.seek=t=>{IN.forEach((a,i)=>{const s=$('#s'+(i+1)),on=t>=a-1e-6&&(i==3||t<IN[i+1]+.36);s.style.display=on?'':'none';if(!on)return;s.style.clipPath=i==0?'none':`circle(${out((t-a)/.36)*1150}px at 540px 960px)`;fondo(i,t)});
+ {const e=$('#s1 img'),k=out((t-.05)/.7),x=t>1.3?(t-1.3)**2*9000:0;B(e,mix(-700,540,k)+x,1690+Math.abs(Math.sin(t*Math.PI*2))*-26,.88,mix(-14,0,el((t-.1)/1))-(t>1.3?6:0))}
+ {const[a,b]=document.querySelectorAll('#s2 img');B(a,mix(-700,440,out((t-1.55)/.5)),950+Math.abs(Math.sin(t*Math.PI*2))*-16,.62,mix(-12,0,el((t-1.6)/.9)));B(b,mix(-700,640,out((t-2.05)/.5)),1620+Math.abs(Math.sin(t*Math.PI*2))*-16,.62,mix(-12,0,el((t-2.05)/.9)))}
+ W.forEach(w=>{const k=el((t-w.a)/.8);w.d.style.transform=`translate(${w.x+(1-out((t-w.a)/.5))*-500}px,${w.y}px) scale(${t<w.a?0:Math.max(.01,k)})`;w.d.querySelector('.q').setAttribute('transform',`rotate(${out((t-w.a)/.9)*360+t*50})`)});
+ {const m=document.querySelectorAll('#s4 img');[[282,950,.455,5.1],[798,950,.455,5.25],[540,1365,.66,5.5]].forEach(([x,y,s,a],i)=>{const k=el((t-a)/.8);B(m[i],x,y+(t>6.4?-Math.abs(Math.sin((t+i*.17)*Math.PI*2))*14:0),Math.max(.001,s*k),(1-out((t-a)/.5))*-20,t<a?0:1)})}
+ X.forEach(e=>{const a=+e.dataset.a,k=el((t-a)/.7);e.style.opacity=t<a?0:1;e.style.transform=`scale(${Math.max(.01,k)}) rotate(${(1-cl((t-a)/.4))*-5}deg)`});
+ $('#n').style.opacity=Math.max(1-cl(t/.1),cl((t-7.78)/.18))};
+window.ready=(async()=>{await Promise.all(['800 50px P','700 50px P','800 50px M'].map(f=>document.fonts.load(f)));await Promise.all([...document.images].map(i=>i.decode()));seek(0);await new Promise(r=>setTimeout(r,300))})();
+</script></body></html>
