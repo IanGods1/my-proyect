@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="es-GT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Pedidos de cases</title><link rel="icon" href="icono.svg"><link rel="stylesheet" href="admin.css"></head>
+<body><header><b>Pedidos de cases</b><button type="button" id="salir" hidden>Salir</button></header>
+<main>
+<form id="entrar" hidden><label for="clave">Contraseña</label><input id="clave" type="password" autocomplete="current-password" required><button>Entrar</button><p id="aviso" role="alert"></p></form>
+<section id="lista" hidden><div class="filtros" id="filtros"></div><p id="vacio" hidden>No hay pedidos aquí todavía.</p><div id="pedidos"></div></section>
+</main><script type="module" src="admin.js"></script></body></html>

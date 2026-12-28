@@ -1,0 +1,23 @@
+{
+  "name": "guastaccesorio-cases",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tienda de cases personalizados: buscador de modelos, vista 3D, y pedidos",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^6.0.0",
+    "@fontsource-variable/gabarito": "^6.0.0",
+    "@fontsource/alfa-slab-one": "^6.0.1",
+    "@fontsource/pacifico": "^6.0.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}

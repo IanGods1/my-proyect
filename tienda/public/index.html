@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es-GT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cases personalizados Guastaccesorio</title>
+<meta name="description" content="Busca tu teléfono, sube tu foto y mira en 3D cómo queda tu case antes de comprarlo.">
+<meta name="theme-color" content="#2f6fe0">
+<link rel="icon" href="icono.svg">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <a class="marca" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="2" width="18" height="28" rx="5" fill="#fff"/><rect x="10" y="5" width="7" height="9" rx="3" fill="#0a2342"/></svg><b>Guastaccesorio</b></a>
+  <nav aria-label="Pasos"><button type="button" data-paso="modelo">Modelo</button><button type="button" data-paso="diseno">Diseño</button><button type="button" data-paso="pedido">Pedido</button></nav>
+</header>
+
+<main id="tienda">
+  <section class="escena" id="escena" aria-label="Vista previa">
+    <div id="visor"></div>
+    <p class="cual"><b id="nombre-modelo"></b><span id="nota-diseno"></span></p>
+    <div class="vistas" role="group" aria-label="Ver el case">
+      <button type="button" data-vista="atras">Atrás</button><button type="button" data-vista="lado">Lado</button><button type="button" data-vista="frente">Frente</button>
+    </div>
+    <div class="opciones">
+      <button type="button" id="con-telefono" aria-pressed="true">Con teléfono puesto</button>
+      <button type="button" id="ver-ar" hidden>Ver con la cámara (AR)</button>
+    </div>
+    <p class="ayuda" id="ayuda">Arrastra para girarlo</p>
+  </section>
+
+  <section class="panel" id="panel">
+    <div data-panel="modelo">
+      <h1>Tu foto en tu case</h1>
+      <p class="sub">Busca tu teléfono y mira en 3D cómo queda antes de comprarlo.</p>
+      <label class="buscador" for="q"><span class="oculto">Buscar modelo</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+        <input id="q" type="search" placeholder="Buscar modelo: iPhone 17, S26…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
+      <div class="marcas" id="marcas" role="group" aria-label="Marca"></div>
+      <ul class="modelos" id="modelos"></ul>
+      <div id="sin-modelo" hidden><p><b>Ese modelo todavía no lo tenemos.</b></p><p>Prueba con otra forma de escribirlo, por ejemplo “iphone 17 pro” o “a56”.</p><a id="pedir-modelo" class="boton claro" hidden rel="noopener" target="_blank">Preguntar por WhatsApp</a></div>
+    </div>
+
+    <div data-panel="diseno" hidden>
+      <h2>Ponle tu foto</h2>
+      <label class="subir" id="subir" for="archivo"><b id="subir-texto">Subir una foto</b><span>JPG, PNG o WebP. También puedes arrastrarla aquí.</span></label>
+      <input id="archivo" type="file" accept="image/jpeg,image/png,image/webp" class="oculto">
+      <p class="error" id="error-foto" role="alert" hidden></p>
+      <p class="rotulo">O empieza con un diseño</p>
+      <div class="muestras" id="muestras"></div>
+
+      <div id="ajustes">
+        <div class="modos" role="group" aria-label="Qué mueves al arrastrar"><button type="button" data-modo="girar">Girar case</button><button type="button" data-modo="foto">Mover foto</button><button type="button" data-modo="texto">Mover texto</button></div>
+        <label class="fila" for="zoom"><span>Tamaño</span><input id="zoom" type="range" min="0.3" max="4" step="0.01"></label>
+        <label class="fila" for="giro"><span>Inclinación</span><input id="giro" type="range" min="-180" max="180" step="1"></label>
+        <p class="calidad" id="calidad"></p>
+        <button type="button" class="enlace" id="centrar">Volver a centrar la foto</button>
+      </div>
+
+      <label class="campo" for="texto"><span>Texto (opcional)</span><input id="texto" maxlength="40" placeholder="Un nombre, una fecha…"></label>
+      <div class="letras" id="letras"></div>
+      <div class="colores"><label for="color-texto"><input id="color-texto" type="color"> Color del texto</label><label for="color-fondo"><input id="color-fondo" type="color"> Color de fondo</label></div>
+      <p class="rotulo">Color de tu teléfono, solo para la vista</p>
+      <div class="tonos" id="tonos"></div>
+      <button type="button" class="boton" id="me-gusta">Me gusta, quiero comprarlo</button>
+    </div>
+
+    <form data-panel="pedido" id="pedido" hidden novalidate>
+      <h2>Tu pedido</h2>
+      <div class="resumen"><img id="mini" alt="Tu case" width="84" height="120"><div><b id="res-modelo"></b><p>Case blanco brillante, impreso con tu diseño</p><button type="button" class="enlace" data-paso="diseno">Cambiar el diseño</button></div></div>
+      <label class="fila cantidad" for="cantidad"><span>Cantidad</span><input id="cantidad" type="number" min="1" max="20" value="1" inputmode="numeric"></label>
+      <label class="campo" for="nombre"><span>Nombre y apellido</span><input id="nombre" name="nombre" autocomplete="name" maxlength="80" required></label>
+      <label class="campo" for="telefono"><span>Teléfono o WhatsApp</span><input id="telefono" name="telefono" type="tel" autocomplete="tel" maxlength="20" required></label>
+      <fieldset><legend>Entrega</legend>
+        <label for="e-envio"><input type="radio" id="e-envio" name="entrega" value="envio" checked> <span>Envío a mi casa</span><b id="p-envio"></b></label>
+        <label for="e-tienda"><input type="radio" id="e-tienda" name="entrega" value="tienda"> <span>Lo recojo en la tienda</span><b>Gratis</b></label>
+      </fieldset>
+      <label class="campo" for="direccion" id="campo-direccion"><span>Dirección completa con municipio y departamento</span><textarea id="direccion" name="direccion" rows="3" maxlength="300" autocomplete="street-address"></textarea></label>
+      <label class="campo" for="notas"><span>Algo que debamos saber (opcional)</span><input id="notas" maxlength="300"></label>
+      <label class="acepto" for="acepto"><input type="checkbox" id="acepto"> <span>Tengo derecho a usar esta imagen y revisé que el modelo es el de mi teléfono.</span></label>
+      <dl class="total"><div><dt>Cases</dt><dd id="t-cases"></dd></div><div><dt>Envío</dt><dd id="t-envio"></dd></div><div class="gran"><dt>Total</dt><dd id="t-total"></dd></div></dl>
+      <p class="error" id="error-pedido" role="alert" hidden></p>
+      <button class="boton" id="comprar">Enviar pedido</button>
+      <p class="chico" id="nota-pago">No pagas nada ahora: te escribimos para confirmar el diseño y coordinar el pago. El color impreso puede variar un poco de lo que ves en la pantalla.</p>
+    </form>
+
+    <div data-panel="listo" id="listo" hidden aria-live="polite"></div>
+  </section>
+</main>
+
+<section class="como">
+  <h2>De tu foto a tu case</h2>
+  <ol>
+    <li><b>Eliges tu modelo</b><p>Cada case se diseña a la medida de tu teléfono, con el hueco de su cámara.</p></li>
+    <li><b>Lo ves en 3D</b><p>Subes la foto, la acomodas y giras el case con el teléfono puesto.</p></li>
+    <li><b>Lo imprimimos</b><p>Recibimos tu diseño, lo imprimimos sobre el case blanco y te lo entregamos.</p></li>
+  </ol>
+</section>
+<section class="consejos">
+  <h2>Para que quede bien</h2>
+  <div>
+    <p><b>Usa la foto original.</b> Las que llegan por WhatsApp pierden calidad. Si te la van a mandar, pídela como documento.</p>
+    <p><b>Cuida las caras.</b> Que no queden detrás de la cámara ni pegadas a la orilla: en el 3D se ve qué parte se corta.</p>
+    <p><b>Confirma tu modelo.</b> Está en Ajustes, en “Información” (iPhone) o “Acerca del teléfono” (Android).</p>
+  </div>
+</section>
+<footer><b>Guastaccesorio</b><p>Tu foto solo se usa para imprimir tu pedido.</p></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
