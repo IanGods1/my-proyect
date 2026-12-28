@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Audífonos Guastaccesorio</title><style>
+@font-face{font-family:P;font-weight:800;src:url(fonts/poppins-latin-800-normal.woff2)}@font-face{font-family:P;font-weight:700;src:url(fonts/poppins-latin-700-normal.woff2)}@font-face{font-family:M;font-weight:800;src:url(fonts/manrope-latin-800-normal.woff2)}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;font-family:P;position:relative;letter-spacing:-.045em;color:#12101f}#v{position:absolute;left:-5000px;top:0}#c{position:absolute;inset:0}
+.t{position:absolute;left:0;right:0;text-align:center;white-space:nowrap;line-height:1;font-weight:800;opacity:0}
+.c b{display:inline-block;background:#12101f;color:#c6f432;font:800 58px/1 P;border-radius:60px;padding:26px 40px;margin:0 9px;letter-spacing:-.02em}
+#g svg{width:116px;height:116px;vertical-align:middle;margin-right:28px}#g span{font:800 68px/1 M;letter-spacing:.1em;color:#0d0f12;vertical-align:middle}#n{position:absolute;inset:0;background:#ff5a4d}
+</style><body><div id="v"></div><canvas id="c" width="1080" height="1920"></canvas>
+<div class="t" data-a=".1" data-z="1.5" style="top:150px;font-size:196px;color:#fff">Súbele</div><div class="t" data-a=".5" data-z="1.5" style="top:1620px;font-size:172px;color:#fff">al volumen</div>
+<div class="t" data-a="1.55" data-z="3" style="top:140px;font-size:250px;color:#fff">Ewtto</div><div class="t" data-a="2" data-z="3" style="top:1640px;font-size:140px">Sin cables</div>
+<div class="t" data-a="3.05" data-z="4.5" style="top:140px;font-size:250px">1Hora</div><div class="t" data-a="3.5" data-z="4.5" style="top:1640px;font-size:140px;color:#e0218a">Compactos</div>
+<div class="t" data-a="4.55" style="top:120px;font-size:182px">Audífonos</div><div class="t" data-a="4.75" style="top:310px;font-size:92px;color:#6a2be8">para cada estilo</div>
+<div class="t c" data-a="5.5" style="top:1440px"><b>Ewtto</b><b>1Hora</b><b>Kimiso</b></div><div class="t" data-a="5.8" style="top:1580px;font-size:76px;font-weight:700">Ven por los tuyos</div><div class="t" data-a="6" id="g" style="top:1712px"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#0d0f12"/><path d="M18 5 9 18h6l-1 9 9-13h-6z" fill="#c6f432"/></svg><span>GUASTACCESORIO</span></div><div id="n"></div>
+<script src="audifonos.js"></script><script>
+const $=q=>document.querySelector(q),cl=x=>Math.min(1,Math.max(0,x)),io=x=>{x=cl(x);return x*x*(3-2*x)},out=x=>1-(1-cl(x))**4,el=x=>{x=cl(x);return x==1?1:1-Math.cos(x*Math.PI*3)*Math.exp(-x*5.5)},mix=(a,b,k)=>a+(b-a)*k,X=[...document.querySelectorAll('.t')],c=$('#c').getContext('2d'),IN=[0,1.5,3,4.5],BG=[['#ff5a4d','#ff7466'],['#14b4ea','#3cc6f2'],['#ffc91f','#ffd955'],['#c6f432','#d5fb5c']],N=['♪','♫','♬'];
+const bt=t=>Math.exp(-((t%.5)*7)); // golpe en cada tiempo
+function pr(i,x,y,w,ry,a,f,s,r){if(s<.01)return;vista(i,ry,.16,a,f);c.save();c.translate(x,y);c.rotate(r);c.scale(s,s);c.drawImage($('#v canvas'),-w/2,-w*.625,w,w*1.25);c.restore()}
+function esc(i,t){const u=t-IN[i],cy=i==3?900:980;c.fillStyle=BG[i][0];c.fillRect(0,0,1080,1920);c.lineWidth=74;c.strokeStyle=BG[i][1];for(let k=0;k<9;k++){const R=(k*190+(t*170)%190)+bt(t)*22;c.beginPath();c.arc(540,cy,Math.max(1,R),0,7);c.stroke()}
+ for(let k=0;k<10;k++){const s=k%2?1:-1,q=(u*.55+k*.31)%1,x=540+s*(330+(k*67)%190)+Math.sin(u*3+k)*26,y=1560-q*1250;c.save();c.globalAlpha=Math.sin(q*Math.PI)*.95;c.translate(x,y);c.rotate(Math.sin(u*4+k)*.3);c.fillStyle=i==1||i==0?'#fff':'#12101f';c.font='800 '+(70+(k*23)%60)+'px sans-serif';c.fillText(N[k%3],-30,20);c.restore()}
+ const b=1+bt(t)*.035;
+ if(i==0)pr(2,540,960,1240,mix(1.5,.55,out(u/1))+u*.12,1,1,el((u+.12)/.8)*b,mix(-.25,0,out(u/.6)));
+ if(i==1)pr(0,540,985,1130,mix(-.8,-.12,out(u/1.1))+u*.1,io((u-.2)/.4),out((u-.42)/.5),el((u-.02)/.7)*b,mix(.25,0,out(u/.6)));
+ if(i==2)pr(1,540,985,1130,mix(.9,.14,out(u/1.1))-u*.1,io((u-.2)/.4),out((u-.42)/.5),el((u-.02)/.7)*b,mix(-.25,0,out(u/.6)));
+ if(i==3){pr(2,540,765,780,.62+Math.sin(u*1.1)*.16,1,1,el((u-.15)/.7)*b,0);pr(0,285,1112,590,.22+Math.sin(u*1.3)*.12,1,1,el((u-.4)/.7)*b,0);pr(1,795,1112,590,-.22+Math.sin(u*1.3)*.12,1,1,el((u-.6)/.7)*b,0)}}
+window.seek=t=>{let i=3;while(t<IN[i]-1e-6)i--;const k=out((t-IN[i])/.34);c.save();if(i&&k<1){esc(i-1,t);c.beginPath();c.arc(540,960,k*1160,0,7);c.clip()}esc(i,t);c.restore();
+ X.forEach(e=>{const a=+e.dataset.a,z=+e.dataset.z||99,q=el((t-a)/.7);e.style.opacity=t<a||t>=z?0:1;e.style.transform=`scale(${Math.max(.01,q)}) rotate(${(1-cl((t-a)/.4))*-5}deg)`});$('#n').style.opacity=Math.max(1-cl(t/.1),cl((t-7.8)/.16))};
+window.FIJO=1;window.ready=(async()=>{await Promise.all(['800 50px P','700 50px P','800 50px M'].map(f=>document.fonts.load(f)));tam(1080,1350);for(const i of[0,1,2])vista(i,0,.16);await new Promise(r=>setTimeout(r,700));seek(0)})();
+</script></body></html>
