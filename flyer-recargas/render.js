@@ -1,0 +1,2 @@
+// node render.js -> flyer-recargas.jpg (2160x3840)
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:2});await p.goto('file://'+__dirname+'/flyer.html');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(400);await p.screenshot({path:__dirname+'/flyer-recargas.jpg',type:'jpeg',quality:94});await b.close()})()
