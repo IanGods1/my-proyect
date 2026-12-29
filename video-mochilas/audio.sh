@@ -1,0 +1,3 @@
+# bash audio.sh <carpeta de efectos>
+W=""; M=""; for i in 0 1 2 3 4 5 6 7 8; do W="$W[w$i]adelay=$((1800+i*1000)):all=1[W$i];"; M="$M[W$i]"; done
+ffmpeg -v error -y -i musica.mp3 -i $1/sw.mp3 -i $1/shine.mp3 -filter_complex "[0]aresample=48000,asplit[x][y];[x]atrim=0.5:6.5,asetpts=PTS-STARTPTS,afade=t=out:st=5.985:d=0.015[a];[y]atrim=0.5:9,asetpts=PTS-STARTPTS[b];[a][b]concat=n=2:v=0:a=1[m];[1]aresample=48000,volume=.45,asplit=9[w0][w1][w2][w3][w4][w5][w6][w7][w8];${W}[2]aresample=48000,volume=.5,adelay=12000:all=1[g];[m]$M[g]amix=11:normalize=0,aformat=channel_layouts=stereo,alimiter=limit=.75:attack=3:release=80:level=0,apad,atrim=0:14,afade=t=out:st=13.7:d=0.3[o]" -map "[o]" -ar 48000 -c:a aac -b:a 160k audio.m4a
