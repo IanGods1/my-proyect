@@ -101,20 +101,20 @@ function escenario(tipo, t, w, h) { // video simulado: concierto en duotono
   ctx.fillStyle = grad(ctx, 0, 0, 0, h, T[1], T[2], T[0]); ctx.fillRect(0, 0, w, h); const b = pulso(t), r = rng(7);
   const brillo = (x, y, R, a, col = "255,190,198") => { const g = ctx.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = g; ctx.fillRect(x - R, y - R, R * 2, R * 2); };
   ctx.globalCompositeOperation = "lighter";
-  if (tipo == "disco") {
-    for (let i = 0; i < 46; i++) { const a = r() * TAU + t * .35, d = 210 + r() * 620; brillo(w * .5 + Math.cos(a) * d, h * .42 + Math.sin(a) * d * .7, 16 + r() * 26, .35 + b * .3); }
-    brillo(w * .5, h * .42, 430, .4 + b * .2, "239,60,80"); ctx.globalCompositeOperation = "source-over"; const R = h * .29, X = w * .5, Y = h * .42; ctx.fillStyle = T[4]; ctx.fillRect(X - 3, 0, 6, Y - R); circ(ctx, X, Y, R, T[0]);
-    for (let j = -8; j < 8; j++) { const a0 = j / 8 * 1.57 + .01, a1 = (j + 1) / 8 * 1.57 - .015, n = 26; for (let i = 0; i < n; i++) { const u = ((i / n + t * .03) % 1) * Math.PI - Math.PI / 2, v = u + Math.PI / n * .86; if (v > Math.PI / 2) continue; const pt = (a, q) => [X + Math.cos(a) * Math.sin(q) * R, Y + Math.sin(a) * R], l = clamp(.55 - a0 * .35 - u * .25 + Math.sin(i * 12.9 + j * 78 + Math.floor(t * 6) * 3) * .38); ctx.fillStyle = T[Math.round(l * 5)]; ctx.beginPath(); [pt(a0, u), pt(a0, v), pt(a1, v), pt(a1, u)].forEach(q => ctx.lineTo(...q)); ctx.fill(); } }
+  if (tipo == "cruz") {
+    const X = w * .5, Y = h * .36; brillo(X, Y, h * .95, .55 + b * .15, "239,60,80");
+    for (let i = 0; i < 18; i++) { const a = i / 18 * TAU + t * .07, l = w * .75; ctx.save(); ctx.translate(X, Y); ctx.rotate(a); ctx.fillStyle = grad(ctx, 0, 0, l, 0, `rgba(255,175,186,${i % 2 ? .3 : .16})`, "rgba(239,40,60,0)"); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(l, -58); ctx.lineTo(l, 58); ctx.fill(); ctx.restore(); }
+    brillo(X, Y, 300 + b * 30, .75, "255,225,229"); for (let i = 0; i < 30; i++) brillo(r() * w, ((r() * h * 1.2 - t * (12 + r() * 20)) % h + h) % h, 5 + r() * 12, .5);
+    ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = T[0]; ctx.beginPath(); ctx.ellipse(X, h * 1.1, w * .6, h * .34, 0, 0, TAU); ctx.fill(); ctx.fillRect(X - 24, Y - 175, 48, 600); ctx.fillRect(X - 150, Y - 75, 300, 48);
     return;
   }
   for (let i = 0; i < 7; i++) { const x = w * (i + .5) / 7, a = Math.sin(t * (1 + i % 3 * .3) + i * 1.7) * .55, l = h * 1.25; ctx.save(); ctx.translate(x, 30); ctx.rotate(a); ctx.fillStyle = grad(ctx, 0, 0, 0, l, `rgba(255,170,182,${.34 + b * .25})`, "rgba(239,40,60,0)"); ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(5, 0); ctx.lineTo(75, l); ctx.lineTo(-75, l); ctx.fill(); ctx.restore(); brillo(x, 30, 75 + b * 35, .9); }
   brillo(w / 2, h * .45, h * .6, .3 + b * .35, "255,70,90"); ctx.globalCompositeOperation = "source-over";
-  // DJ de espaldas o de frente, brazos al ritmo
-  const X = w * .5, Y = h * (tipo == "dj" ? .5 : .46), m = Math.sin(t * BPM / 60 * Math.PI), bra = tipo == "dj" ? -150 - m * 26 : -40 - m * 50; ctx.fillStyle = ctx.strokeStyle = "#190307"; ctx.lineCap = ctx.lineJoin = "round"; circ(ctx, X, Y - 62 + b * 6, 46, "#190307", 56);
+  // silueta con brazos en alto o guitarrista
+  const X = w * .5, Y = h * (tipo == "alabanza" ? .5 : .46), m = Math.sin(t * BPM / 60 * Math.PI), bra = -150 - m * 26; ctx.fillStyle = ctx.strokeStyle = "#190307"; ctx.lineCap = ctx.lineJoin = "round"; circ(ctx, X, Y - 62 + b * 6, 46, "#190307", 56);
   ctx.beginPath(); ctx.moveTo(X - 24, Y - 20); ctx.quadraticCurveTo(X - 120, Y + 8, X - 118, Y + 80); ctx.lineTo(X - 98, h); ctx.lineTo(X + 98, h); ctx.lineTo(X + 118, Y + 80); ctx.quadraticCurveTo(X + 120, Y + 8, X + 24, Y - 20); ctx.fill(); ctx.lineWidth = 42;
-  ctx.beginPath(); ctx.moveTo(X - 98, Y + 48); ctx.lineTo(X - 190, Y - 20); ctx.lineTo(X - 168, Y + bra); ctx.stroke(); ctx.beginPath(); ctx.moveTo(X + 98, Y + 48); if (tipo == "dj") { ctx.lineTo(X + 190, Y - 20); ctx.lineTo(X + 172, Y - 150 + m * 26); } else { ctx.lineTo(X + 165, Y + 120); ctx.lineTo(X + 90, Y + 190); } ctx.stroke();
-  ctx.beginPath(); ctx.arc(X, Y - 66 + b * 6, 56, Math.PI, 0); ctx.lineWidth = 11; ctx.strokeStyle = T[3]; ctx.stroke(); for (const s of [-1, 1]) caja(ctx, X + s * 52 - 13, Y - 86 + b * 6, 26, 52, 11, T[3]);
-  caja(ctx, w * .17, h * .74, w * .66, h * .3, 8, "#12020a"); for (let i = 0; i < 26; i++) { ctx.fillStyle = Math.sin(i * 7.3 + Math.floor(t * 8)) > .2 ? T[4] : T[2]; ctx.fillRect(w * .19 + i * w * .0242, h * .765, 14, 7); }
+  if (tipo == "alabanza") { ctx.beginPath(); ctx.moveTo(X - 98, Y + 48); ctx.lineTo(X - 190, Y - 20); ctx.lineTo(X - 168, Y + bra); ctx.stroke(); ctx.beginPath(); ctx.moveTo(X + 98, Y + 48); ctx.lineTo(X + 190, Y - 20); ctx.lineTo(X + 172, Y - 150 - m * 26); ctx.stroke(); }
+  if (tipo == "guitarrista") { ctx.save(); ctx.translate(X - 10, Y + 185); ctx.rotate(-.32 + m * .02); circ(ctx, -40, 0, 92, T[3], 76); circ(ctx, 48, 0, 66, T[3], 58); circ(ctx, 20, 0, 24, T[0]); caja(ctx, 60, -12, 300, 24, 4, T[2]); caja(ctx, 350, -20, 62, 40, 8, T[3]); ctx.restore(); ctx.lineWidth = 36; ctx.strokeStyle = "#190307"; ctx.beginPath(); ctx.moveTo(X + 98, Y + 55); ctx.lineTo(X + 190, Y + 165); ctx.lineTo(X + 205, Y + 112); ctx.stroke(); ctx.beginPath(); ctx.moveTo(X - 98, Y + 55); ctx.lineTo(X - 150, Y + 165); ctx.lineTo(X - 10, Y + 180 + m * 20); ctx.stroke(); }
   for (let f = 0; f < 2; f++) for (let i = 0; i < 17; i++) { const x = w * (i + (f ? .5 : 0)) / 16 + r() * 24, y = h * (.9 + f * .06) + r() * 24 - Math.abs(Math.sin(t * BPM / 60 * Math.PI + r() * .8)) * 16; circ(ctx, x, y, 30, f ? "#0d0104" : "#2b0710", 36); circ(ctx, x, y + 78, 58, f ? "#0d0104" : "#2b0710", 52); if (r() < .42) { ctx.beginPath(); ctx.moveTo(x + 38, y + 60); ctx.lineTo(x + 46 + m * 10, y - 78 - r() * 60); ctx.lineWidth = 17; ctx.strokeStyle = f ? "#0d0104" : "#2b0710"; ctx.stroke(); } }
 }
 function marco(e, lt, t, pts, { ini = .45, giro = 1.5, desde = [200, -900] } = {}) {
@@ -128,8 +128,8 @@ function fecha(e, lt, x, y, caja_ = true) { if (caja_) garabato("recuadro", lt, 
 const ESCENAS = {
   titulo(e, lt, t) {
     const dos = e.titulo.length > 1; e.titulo.forEach((x, i) => titular(x, lt, dos ? { cx: W / 2 + (i ? -10 : -20), cy: 345 + i * 325, w: i ? 1120 : 900, h: 300, semilla: 4 + i * 9, ini: .25 + i * .12 } : { cx: W / 2 - 20, cy: 535, w: 1660, h: 400, semilla: 2 }));
-    const y = dos ? 905 : 860; garabato("circulo", lt, 950, y + 14, { color: C.acento, ini: 1.25, dur: .8, lw: 5, rot: -.06 }); textos(e.texto, lt, 960, y, { alin: "center", ini: 1.15, tam: 28 });
-    garabato("lineas", lt, dos ? 1540 : 1160, 50, { ini: .8, lw: 10 }); garabato("flecha", lt, dos ? 1650 : 300, dos ? 260 : 190, { rot: 3.14, color: dos ? C.claro : C.acento, ini: 1.2 }); garabato("corona", lt, dos ? 330 : 1745, dos ? 200 : 235, { rot: dos ? -.3 : .2, rugoso: true, lw: 9, ini: 1.25 }); garabato("numeral", lt, dos ? 200 : 1690, dos ? 640 : 905, { rugoso: true, lw: 24, ini: 1.15, dur: .5 }); bola(lt, dos ? 1630 : 105, dos ? 760 : 1000, dos ? 68 : 98); bucle(lt, dos ? 1700 : 1440, dos ? 950 : 700);
+    const y = dos ? 925 : 860; if (!dos) garabato("circulo", lt, 950, y + 14, { color: C.acento, ini: 1.25, dur: .8, lw: 5, rot: -.06 }); textos(e.texto, lt, 960, y, { alin: "center", ini: 1.15, tam: dos ? 36 : 28 });
+    garabato("lineas", lt, dos ? 1540 : 1160, 50, { ini: .8, lw: 10 }); garabato("flecha", lt, dos ? 1650 : 300, dos ? 260 : 190, { rot: 3.14, color: dos ? C.claro : C.acento, ini: 1.2 }); garabato("corona", lt, dos ? 330 : 1745, dos ? 200 : 235, { rot: dos ? -.3 : .2, rugoso: true, lw: 9, ini: 1.25 }); garabato("numeral", lt, dos ? 200 : 1690, dos ? 640 : 905, { rugoso: true, lw: 24, ini: 1.15, dur: .5 }); bola(lt, dos ? 1630 : 105, dos ? 760 : 1000, dos ? 68 : 98); bucle(lt, dos ? 1690 : 1440, dos ? 560 : 700);
   },
   artista(e, lt, t) {
     const v = e.variante; titular(e.titulo, lt, { cx: W / 2, cy: e.tituloY || 730, w: 2030, h: 440, modo: "doble", semilla: 11 + v * 7 }); recorte(e, lt, t, 945, 570, 1020, { giro: v % 2 ? -.6 : .6 });
@@ -143,14 +143,14 @@ const ESCENAS = {
   collage(e, lt, t) {
     muro(e.muro, lt, { h: 285, y0: 110, paso: 320, semilla: e.lado == "izq" ? 3 : 8, fuerza: .85 });
     if (e.lado == "izq") { marco(e, lt, t, [[1185, 110], [1870, 120], [1790, 760], [840, 830], [1140, 145]]); recorte(e, lt, t, 410, 600, 1040, { giro: -.4, ini: .8 }); textos(e.textoA, lt, 860, 925); textos(e.textoB, lt, 1480, 880); garabato("flecha", lt, 1780, 930, { rot: -.3 }); bucle(lt, 1180, 1010); garabato("corona", lt, 760, 120, { rot: -.2, rugoso: true, lw: 9 }); etiqueta(e.nombre, e.apellido, lt, 400, 870); }
-    else { marco(e, lt, t, [[130, 180], [1130, 75], [1340, 90], [1290, 880], [95, 905]]); recorte(e, lt, t, 1440, 600, 1060, { giro: .4, ini: .8 }); textos(e.textoA, lt, 160, 800); textos(e.textoB, lt, 530, 775); garabato("lineas", lt, 360, 965, { ini: 1, lw: 9 }); garabato("flecha", lt, 1760, 170, { rot: -1.6 }); bola(lt, 125, 530, 58); garabato("numeral", lt, 1755, 900, { rugoso: true, lw: 22, s: .85, dur: .5 }); bucle(lt, 360, 85); etiqueta(e.nombre, e.apellido, lt, 1400, 860); }
+    else { marco(e, lt, t, [[130, 180], [1130, 75], [1340, 90], [1290, 880], [95, 905]]); recorte(e, lt, t, 1440, 600, 1060, { giro: .4, ini: .8 }); textos(e.textoA, lt, 165, 815); textos(e.textoB, lt, 165, 700); garabato("lineas", lt, 360, 965, { ini: 1, lw: 9 }); garabato("flecha", lt, 1760, 170, { rot: -1.6 }); bola(lt, 125, 530, 58); garabato("numeral", lt, 1755, 900, { rugoso: true, lw: 22, s: .85, dur: .5 }); bucle(lt, 360, 85); etiqueta(e.nombre, e.apellido, lt, 1400, 860); }
   },
   solista(e, lt, t) {
     muro(e.muro, lt, { h: 540, y0: 10, paso: 560, semilla: 5, fuerza: .7, x0: [150, 110] }); recorte(e, lt, t, 890, 580, 1120, { giro: -.5, ini: .5 }); textos(e.lugar, lt, 150, 300, { ini: 1.2 }); fecha(e, lt, 1560, 290); garabato("corona", lt, 200, 560, { rugoso: true, lw: 9 }); garabato("lineas", lt, 1650, 960, { color: C.acento, lw: 11, ini: .95 }); garabato("flecha", lt, 480, 850, { ini: 1.3 }); bucle(lt, 1650, 620); bola(lt, 1780, 90, 52); etiqueta(e.nombre, e.apellido, lt, 1240, 830, 1);
   },
   marco(e, lt, t) {
     titular(e.titulo, lt, { cx: W / 2, cy: 730, w: 2030, h: 440, modo: "doble", semilla: 40 }); marco(e, lt, t, [[285, 165], [1655, 110], [1645, 400], [1610, 835], [1050, 845], [270, 935], [300, 660]], { ini: .5, giro: 1.1, desde: [0, -1100] });
-    textos([e.texto], lt, 965, 955, { tam: 40 }); garabato("corona", lt, 275, 160, { color: C.acento, rugoso: true, lw: 9, rot: -.15 }); garabato("numeral", lt, 1790, 140, { s: .8, rugoso: true, lw: 20, dur: .5 }); garabato("lineas", lt, 1650, 950, { ini: .9, lw: 10 }); garabato("flecha", lt, 165, 480, { s: .85 }); bucle(lt, 1690, 500);
+    textos([e.texto], lt, 300, 1012, { tam: 34 }); garabato("corona", lt, 275, 160, { color: C.acento, rugoso: true, lw: 9, rot: -.15 }); garabato("numeral", lt, 1790, 140, { s: .8, rugoso: true, lw: 20, dur: .5 }); garabato("lineas", lt, 1650, 950, { ini: .9, lw: 10 }); garabato("flecha", lt, 165, 480, { s: .85 }); bucle(lt, 1690, 500);
   },
 };
 
