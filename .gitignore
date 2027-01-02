@@ -16,3 +16,9 @@
 web/node_modules/
 web/dist/
 web/dist-test/
+
+# Video promocional
+video/salida/
+# Fotos de personas: no se suben al repositorio
+video/fotos/*
+!video/fotos/.gitkeep
